@@ -71,16 +71,16 @@ flowchart LR
         end
     end
     subgraph Général / Rez-de-chaussée
-        SWR{{"Switch 19#quot;"}}
+        NAS
         FBX["Freebox"]
         FBP["Freebox Player"]
-        NAS
+        SWR{{"Switch 19#quot;"}}
     end
-    SWR ----- |WiFi| SWG
+    FBX ----- |WiFi| SWG
     SWR ----- SWB
     SWR --- PCG & PCL
     SWR --- FBX & NAS & NAS
-    SWB --- P1 & P2 & P3 & PB & PRINTER
+    SWB --- PRINTER & P1 & P2 & P3 & PB
     SWG --- |P.O.E.| CAM1 & CAM2
     FBX --- FBP
     classDef Switch fill:#500950,stroke:#333,stroke-width:4px,color:white;

@@ -6,6 +6,9 @@ et le format [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/).
 
 ## [Unreleased]
 
+> **Note :** le dépôt a été réinitialisé pour supprimer les vieilleries totalement
+> inutiles. Les versions antérieures ne sont donc plus disponibles.
+
 ### Added
 
 - **Cible Makefile `docs`** : documentation HTML dans `build/doc/`, générée par
@@ -22,7 +25,7 @@ et le format [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/).
 - **`nas_http_base`** : variable de base HTTP (groupe `known`) pour télécharger
   les paquets hors dépôt depuis le NAS — remplace la dépendance NFS.
 - **Alias `linux`** : nom d'hôte NAS ajouté dans `/etc/hosts` via le rôle
-  `networking` (IP 192.168.1.60, port 8080).
+  `networking`.
 - **README.md par rôle** : 11 fichiers créés (facts, users, networking, grub,
   upgrade, general, virtualization, policies, languages, tmp_dir, reports).
 - **`plugins/filters/README.md`** et **`plugins/modules/README.md`** : documentation
@@ -52,11 +55,6 @@ et le format [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/).
   devient `all/main.yml`. Cibles `vault-edit` et `vault-encrypt`, et hook pre-commit
   refusant le fichier en clair. `install-and-update` lit le mot de passe dans
   `~/.config/pbansible/vault-pass`, ou le demande.
-- **Licence** : `GPL-3.0-or-later` déclarée partout (`pyproject.toml`, `meta/main.yml`
-  des rôles, README), en accord avec le fichier `LICENSE` ; remplace les mentions
-  « MIT » et « Other/Proprietary License ».
-- **Auteur** : identité unique (Marcel Spock, PBMou) dans `pyproject.toml`, les
-  `meta/main.yml`, les modules, le README et `CLAUDE.md`.
 - **`make dist`** : archives créées avec `git archive`, donc limitées aux fichiers
   commités ; les fichiers ignorés par Git (`.claude/`, `.idea/`…) n'y figurent plus.
 - **VueScan et TurboPrint** : installation via `get_url` (force: true) + `apt deb:`
@@ -117,6 +115,8 @@ et le format [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/).
 - **`README.md`** : extension `.yaml` → `.yml`.
 - **`IP_PLAN.md`** : schéma Mermaid refusé par GitHub — `&quot;` remplacé par
   `#quot;` dans le libellé du switch.
+- **`IP_PLAN.md`** : schéma du réseau corrigé, la liaison WiFi vers le garage part de
+  la Freebox et non du switch 19".
 
 ### Removed
 

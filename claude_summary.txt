@@ -32,7 +32,7 @@ plugins/modules/  — modules Ansible custom
   get_url force:true + apt deb: assure l'idempotence.
   Dernière version cherchée dans l'index HTTP du NAS (tasks/nas_deb.yml +
   filtre latest_version), sauf si vuescan_package / turboprint_package est défini.
-- Hostname « linux » : alias du NAS Asustor (IP 192.168.1.60) dans
+- Hostname « linux » : alias du NAS Asustor dans
   inventory/group_vars/all/network.yml (chiffré) → injecté dans /etc/hosts par le rôle networking.
 - NFS : aucune dépendance dans le rôle general (supprimée lors de la refactorisation).
 - Modes de fichiers : notation symbolique uniquement (règle Ansible).
@@ -49,7 +49,7 @@ plugins/modules/  — modules Ansible custom
   sur GitHub. tools/docs/ : template.html, style.css, filter.lua (liens .md -> .html,
   mermaid). DOCS.md -> index.html ; tout README de rôle/plugin doit y figurer.
 - GitHub Pages : job « pages » de la CI inactif tant que la variable de dépôt
-  PUBLISH_PAGES ne vaut pas true (site public alors que le dépôt est privé).
+  PUBLISH_PAGES ne vaut pas true (dépôt et site publics).
 - Secrets : gitleaks dans pre-commit, deux passages (modifications indexées, et
   historique complet car rien n'est indexé dans make check ou la CI ; d'où
   fetch-depth: 0 dans le job test). Aucun secret dans le dépôt.

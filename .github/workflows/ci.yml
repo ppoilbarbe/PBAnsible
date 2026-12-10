@@ -60,11 +60,10 @@ jobs:
 
   # -------------------------------------------------------------------------
   # Pages – publie la documentation, uniquement depuis main et si la variable
-  # de dépôt PUBLISH_PAGES vaut « true ». Le site est public, même lorsque le
-  # dépôt est privé : la publication (plan IP compris) est un choix explicite.
+  # de dépôt PUBLISH_PAGES vaut « true ».
   # -------------------------------------------------------------------------
   pages:
-    name: Publication GitHub Pages
+    name: Site de documentation (Pages)
     runs-on: ubuntu-latest
     if: github.ref == 'refs/heads/main' && vars.PUBLISH_PAGES == 'true'
     needs: [test, docs]
@@ -87,7 +86,7 @@ jobs:
   # Release – assemble les archives et publie une GitHub Release
   # -------------------------------------------------------------------------
   release:
-    name: Publication GitHub
+    name: Release (archives)
     runs-on: ubuntu-latest
     if: startsWith(github.ref, 'refs/tags/')
     needs: [test]

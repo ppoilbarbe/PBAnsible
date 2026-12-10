@@ -84,9 +84,7 @@ La CI génère la documentation à chaque exécution, mais ne la publie que depu
 2. *Settings > Secrets and variables > Actions > Variables* : créer
    `PUBLISH_PAGES` avec la valeur `true`.
 
-**Attention :** le site est public, même si le dépôt est privé. Il contient
-notamment le plan d'adressage IP et la description des machines virtuelles.
-Pour un dépôt privé, GitHub Pages demande en outre un abonnement payant.
+Le site est public, comme le dépôt : ne rien écrire de privé dans la documentation.
 
 # Configurations
 

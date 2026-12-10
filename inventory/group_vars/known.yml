@@ -4,7 +4,7 @@ ansible_python_interpreter: /usr/bin/python3
 # URL de base du NAS pour les paquets binaires hors dépôt (VueScan, TurboPrint…).
 # Le NAS doit exposer un serveur HTTP (virtualhost ou service direct) à cette adresse.
 # Le nom d'hôte « linux » est résolu via /etc/hosts (géré par le rôle networking,
-# entrée IP 60 dans group_vars/all/network.yml, chiffré).
+# variable ips de group_vars/all/network.yml, chiffré).
 # Structure attendue sous cette URL : voir roles/general/README.md.
 nas_http_base: http://linux:8080
 
