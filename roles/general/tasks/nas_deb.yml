@@ -1,0 +1,51 @@
+---
+# Installe un paquet .deb servi par le NAS (nas_http_base).
+#
+# Variables attendues :
+#   nas_deb_name    : nom du paquet, préfixe des fichiers (ex : vuescan)
+#   nas_deb_url     : URL du répertoire du NAS contenant les .deb
+#   nas_deb_package : nom du fichier à installer, "" pour la dernière version
+#   download_dir    : répertoire local de téléchargement
+
+- name: Installation depuis le NAS
+  vars:
+    nas_deb_pattern: href="({{ nas_deb_name }}[_-][^"/]+_amd64[.]deb)"
+    nas_deb_file: >-
+      {{ nas_deb_package if nas_deb_package | length > 0
+         else (nas_deb_index.content | regex_findall(nas_deb_pattern)
+               | latest_version | default('', true)) }}
+  block:
+    - name: Lister les versions disponibles sur le NAS
+      ansible.builtin.uri:
+        url: "{{ nas_deb_url }}/"
+        return_content: true
+      register: nas_deb_index
+      check_mode: false
+      when: nas_deb_package | length == 0
+
+    - name: Vérifier qu'un paquet est disponible
+      ansible.builtin.assert:
+        that: nas_deb_file | length > 0
+        success_msg: "Paquet retenu : {{ nas_deb_file }}"
+        fail_msg: "Aucun paquet {{ nas_deb_name }} (.deb amd64) trouvé dans {{ nas_deb_url }}/"
+
+    - name: Répertoire de téléchargement
+      ansible.builtin.file:
+        path: "{{ download_dir }}"
+        state: directory
+        owner: root
+        group: root
+        mode: u=rwx,g=,o=
+
+    - name: Télécharger le paquet
+      ansible.builtin.get_url:
+        url: "{{ nas_deb_url }}/{{ nas_deb_file }}"
+        dest: "{{ download_dir }}/{{ nas_deb_file }}"
+        owner: root
+        group: root
+        mode: u=rw,g=,o=
+        force: true
+
+    - name: Installer le paquet
+      ansible.builtin.apt:
+        deb: "{{ download_dir }}/{{ nas_deb_file }}"

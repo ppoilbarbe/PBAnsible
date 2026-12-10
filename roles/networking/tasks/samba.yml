@@ -1,0 +1,42 @@
+---
+# tasks file for networking:samba
+- name: Samba shares
+  tags:
+    - samba
+  vars:
+    included_file: /etc/samba/local_configuration.conf
+  block:
+    - name: Samba packages
+      ansible.builtin.apt:
+        state: "{{ has_samba | present_absent }}"
+        purge: true
+        install_recommends: true
+        name:
+          - samba
+
+
+    - name: Samba include config
+      ansible.builtin.blockinfile:
+        path: /etc/samba/smb.conf
+        block: "include = {{ included_file }}"
+        owner: root
+        group: root
+        mode: u=rw,g=r,o=r
+      when: has_samba
+      notify: restart-samba
+
+    - name: Create Samba included config
+      ansible.builtin.template:
+        src: samba.ini
+        dest: "{{ included_file }}"
+        owner: root
+        group: root
+        mode: u=rw,g=r,o=r
+      when: has_samba
+      notify: restart-samba
+
+    - name: Remove Samba included config
+      ansible.builtin.file:
+        path: "{{ included_file }}"
+        state: absent
+      when: not has_samba

@@ -1,0 +1,25 @@
+# Configuration markdownlint-cli2
+# https://github.com/DavidAnson/markdownlint-cli2#configuration
+#
+# Les fichiers Markdown de ce projet sont au format pandoc.
+# Les règles ci-dessous sont désactivées pour compatibilité pandoc ou mermaid.
+config:
+  # Pandoc : longueur des lignes non imposée (schémas ASCII, tableaux, URLs)
+  MD013: false
+  # Pandoc : balises HTML inline autorisées (ex : <span style="...">)
+  MD033: false
+  # Pandoc : plusieurs titres H1 par document (structure en chapitres)
+  MD025: false
+  # Pandoc : titre pouvant se terminer par un signe de ponctuation (français)
+  MD026: false
+  # Pandoc : indentation des listes flexible (2 ou 4 espaces selon le contexte)
+  MD007: false
+  # Pandoc : lignes vides multiples autorisées (séparation visuelle)
+  MD012: false
+  # Pandoc : blocs de code sans langue explicite autorisés (sorties shell, etc.)
+  MD040: false
+  # Pandoc : emphase avec _ ou * au choix (les deux sont valides)
+  MD049: false
+  # Changelog : titres identiques (Ajout, Modification…) répétés sous chaque version
+  MD024:
+    siblings_only: true

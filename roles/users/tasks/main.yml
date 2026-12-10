@@ -1,0 +1,36 @@
+---
+# Tasks for users
+
+- name: Manage users
+  tags:
+    - users
+  vars:
+    local_accounts: "{{ accounts is defined | ternary(accounts, {}) }}"
+  block:
+    - name: Add user groups
+      ansible.builtin.group:
+        gid: "{{ item.value.id }}"
+        name: "{{ item.key }}"
+        state: "{{ item.value.state }}"
+      when: item.value.state == "present" and has_local_users
+      loop: "{{ local_accounts | dict2items }}"
+
+    - name: Manage users
+      ansible.builtin.user:
+        uid: "{{ item.value.id }}"
+        name: "{{ item.key }}"
+        group: "{{ item.key }}"
+        comment: "{{ item.value.comment }}"
+        shell: /bin/bash
+        home: "/home/{{ item.key }}"
+        state: "{{ item.value.state }}"
+      when: has_local_users
+      loop: "{{ local_accounts | dict2items }}"
+
+    - name: Remove user groups
+      ansible.builtin.group:
+        gid: "{{ item.value.id }}"
+        name: "{{ item.key }}"
+        state: "{{ item.value.state }}"
+      when: item.value.state != "present" and has_local_users
+      loop: "{{ local_accounts | dict2items }}"

@@ -1,0 +1,9 @@
+---
+# Tasks for upgrade
+
+- name: Update all packages to their latest version
+  tags:
+    - upgrade
+  ansible.builtin.apt:
+    update_cache: true
+    upgrade: safe

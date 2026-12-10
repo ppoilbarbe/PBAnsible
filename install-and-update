@@ -1,0 +1,313 @@
+#!/bin/bash
+# Lance le playbook Ansible sur un ou plusieurs hôtes de l'inventaire.
+
+# ---------------------------------------------------------------------------
+# Configuration
+# ---------------------------------------------------------------------------
+
+# Répertoire contenant ce script (chemin absolu résolu)
+HERE="$(dirname "$(realpath "${BASH_SOURCE[0]}")")"
+
+# Binaire pixi, référencé par son chemin absolu : juste après une
+# installation via le script officiel, ~/.pixi/bin n'est pas encore dans le
+# PATH du shell en cours.
+PIXI="$HOME/.pixi/bin/pixi"
+
+# Playbook principal et filtre d'hôtes par défaut
+PLAYBOOK="install.yml"
+DEFAULT_LIMIT="known"
+
+# Mot de passe Ansible Vault, hors du dépôt
+# (remplaçable via ANSIBLE_VAULT_PASSWORD_FILE ; demandé si le fichier n'existe pas)
+VAULT_PASS_FILE="${ANSIBLE_VAULT_PASSWORD_FILE:-$HOME/.config/pbansible/vault-pass}"
+
+# Fichier de journal horodaté par défaut
+# (remplaçable via ANSIBLE_LOG_PATH ou --log ; désactivable via --nolog)
+DEFAULT_LOG="$HOME/ansible-playbook-$(date +%Y%m%dT%H%M%S).log"
+
+# ---------------------------------------------------------------------------
+# Fonctions utilitaires
+# ---------------------------------------------------------------------------
+
+# Affiche un message d'erreur sur stderr et quitte avec le code 1
+stop() {
+    echo "ERREUR : $*" >&2
+    exit 1
+}
+
+# Vérifie qu'une chaîne est un entier (éventuellement négatif)
+is_integer() {
+    [[ "$1" =~ ^-?[0-9]+$ ]]
+}
+
+# ---------------------------------------------------------------------------
+# Aide
+# ---------------------------------------------------------------------------
+
+usage() {
+    [[ $# -ne 0 ]] && echo "ERREUR : $*" >&2
+    cat <<EOF
+Usage : $(basename "$0") [-h] [options] [filtre]
+
+Lance le playbook «$PLAYBOOK» sur les hôtes correspondant à «filtre».
+Par défaut, tous les hôtes connus («$DEFAULT_LIMIT») sont ciblés.
+
+Options :
+  -h, --help
+      Affiche cette aide et quitte.
+  --ask
+      Demande le mot de passe sudo (pour devenir root sur les nœuds distants).
+      Nécessaire si la connexion n'est pas configurée sans mot de passe.
+  -C, --changed
+      N'affiche que les tâches modifiées (masque les résultats OK et ignorés).
+      Variables : ANSIBLE_DISPLAY_OK_HOSTS, ANSIBLE_DISPLAY_SKIPPED_HOSTS
+  -c, --check
+      Mode simulation : affiche ce qui serait fait sans rien modifier.
+  --force-color
+      Force les couleurs même si la sortie n'est pas un terminal.
+      Variable : ANSIBLE_FORCE_COLOR
+  --nocolor
+      Désactive les couleurs.
+      Variable : ANSIBLE_NOCOLOR
+  -f NOMBRE, --forks NOMBRE
+      Nombre de tâches exécutées en parallèle sur des hôtes différents.
+      Une valeur ≤ 0 laisse ansible.cfg décider (défaut : 5).
+      Variable : ANSIBLE_FORKS
+  -s STRATÉGIE, --strategy STRATÉGIE
+      Stratégie de parallélisme : linear, free, debug ou default.
+        linear  — tous les nœuds exécutent la même tâche en même temps (défaut).
+        free    — chaque nœud avance à son propre rythme (sortie moins lisible).
+        debug   — active le débogueur Ansible entre chaque tâche.
+        default — valeur définie dans ansible.cfg (équivalent à linear).
+      Variables : ANSIBLE_STRATEGY, ANSIBLE_ENABLE_TASK_DEBUGGER (mode debug)
+  -l FICHIER, --log FICHIER
+      Fichier où enregistrer la sortie d'ansible-playbook.
+      Défaut (cette exécution) : $DEFAULT_LOG
+      Si ANSIBLE_LOG_PATH est déjà défini, il est conservé sauf avec --log.
+      Variable : ANSIBLE_LOG_PATH
+  --nolog
+      Désactive la journalisation dans un fichier.
+  -o OPTION, --option OPTION
+      Ajoute OPTION à la commande ansible-playbook (cumulable).
+      Exemple : --option=--list-hosts
+  -F, --show-facts
+      Affiche les facts des nœuds (masqués par défaut).
+      Variable extra Ansible : show_facts=true
+  -R, --show-reports
+      Affiche les rapports (nécessite les tags : report, report-network, report-vars).
+      Variable extra Ansible : do_reports=true
+  -t TAG, --tags TAG
+      N'exécute que les tâches portant ce tag (cumulable).
+  -T TAG, --skip-tags TAG
+      Ignore les tâches portant ce tag (cumulable).
+  -v, --verbose
+      Augmente la verbosité (cumulable).
+      Premier niveau   : affiche la commande et les variables d'environnement Ansible.
+      Niveaux suivants : active la verbosité d'Ansible (-v, -vv, -vvv, …).
+  -q, --quiet
+      Réduit au minimum la sortie (comportement par défaut).
+
+Filtre d'hôtes :
+  Sélectionne un sous-ensemble de nœuds selon la syntaxe Ansible.
+  Si absent, «$DEFAULT_LIMIT» est utilisé (tous les hôtes connus).
+
+    all (ou *)             — tous les hôtes
+    host1                  — un hôte précis
+    host1:host2            — plusieurs hôtes
+    webservers             — un groupe
+    webservers:dbservers   — plusieurs groupes (union)
+    webservers:!atlanta    — exclusion d'un groupe
+    webservers:&staging    — intersection de groupes
+
+  Documentation :
+    https://docs.ansible.com/ansible/latest/inventory_guide/intro_patterns.html
+
+Variables d'environnement :
+  ANSIBLE_LOG_PATH
+      Chemin du fichier de journal (remplacé par --log ; supprimé par --nolog).
+  ANSIBLE_VAULT_PASSWORD_FILE
+      Fichier contenant le mot de passe Ansible Vault de l'inventaire.
+      Défaut : ~/.config/pbansible/vault-pass ; si le fichier n'existe pas, le mot
+      de passe est demandé.
+EOF
+    exit 2
+}
+
+# ---------------------------------------------------------------------------
+# Analyse des options
+# ---------------------------------------------------------------------------
+
+# Compteur de verbosité : 0 = silencieux (défaut), 1 = affiche la commande,
+# 2+ = transmet -v/-vv/… à ansible-playbook
+VERBOSITY=0
+
+ASK=""           # --ask-become-pass si --ask est demandé
+CHECK=""         # --check en mode simulation
+TAGS=""          # --tags=tag1,tag2,…
+SKIP_TAGS=""     # --skip-tags=tag1,tag2,…
+EXTRA_OPTIONS="" # options supplémentaires passées à ansible-playbook
+SHOW_FACTS=""    # --extra-vars show_facts=true
+SHOW_REPORT=""   # --extra-vars do_reports=true
+export ANSIBLE_LOG_PATH="${ANSIBLE_LOG_PATH:-$DEFAULT_LOG}"
+
+VALID_ARGS="$(getopt \
+    --name "$(basename "$0")" \
+    --options +hcCf:Fl:o:qRs:t:T:v \
+    --longoptions ask,help,changed,check,force-color,forks:,nocolor,nolog \
+    --longoptions log:,option:,quiet,show-facts,show-reports \
+    --longoptions skip-tags:,st:,strategy:,tags:,verbose \
+    -- "$@")"
+# shellcheck disable=SC2181
+[[ $? -ne 0 ]] && usage
+
+eval set -- "$VALID_ARGS"
+while [[ $# -ne 0 ]]; do
+    case "$1" in
+        -h | --help)
+            usage
+            ;;
+        --ask)
+            ASK="--ask-become-pass"
+            shift
+            ;;
+        -C | --changed)
+            export ANSIBLE_DISPLAY_OK_HOSTS=false
+            export ANSIBLE_DISPLAY_SKIPPED_HOSTS=false
+            shift
+            ;;
+        -c | --check)
+            CHECK="--check"
+            shift
+            ;;
+        --force-color)
+            unset ANSIBLE_NOCOLOR
+            export ANSIBLE_FORCE_COLOR=true
+            shift
+            ;;
+        --nocolor)
+            export ANSIBLE_NOCOLOR=true
+            unset ANSIBLE_FORCE_COLOR
+            shift
+            ;;
+        -f | --forks)
+            is_integer "$2" || usage "$1 : doit être un entier"
+            if [[ "$2" -gt 0 ]]; then
+                export ANSIBLE_FORKS="$2"
+            else
+                unset ANSIBLE_FORKS
+            fi
+            shift 2
+            ;;
+        -s | --strategy)
+            case "$2" in
+                linear | free)
+                    unset ANSIBLE_ENABLE_TASK_DEBUGGER
+                    export ANSIBLE_STRATEGY="$2"
+                    ;;
+                debug)
+                    export ANSIBLE_ENABLE_TASK_DEBUGGER=true
+                    export ANSIBLE_STRATEGY=debug
+                    ;;
+                default)
+                    unset ANSIBLE_STRATEGY
+                    unset ANSIBLE_ENABLE_TASK_DEBUGGER
+                    ;;
+                *)
+                    usage "$1 : doit être 'linear', 'free', 'debug' ou 'default'"
+                    ;;
+            esac
+            shift 2
+            ;;
+        -l | --log)
+            export ANSIBLE_LOG_PATH="$2"
+            shift 2
+            ;;
+        --nolog)
+            unset ANSIBLE_LOG_PATH
+            shift
+            ;;
+        -o | --option)
+            EXTRA_OPTIONS="$EXTRA_OPTIONS $2"
+            shift 2
+            ;;
+        -q | --quiet)
+            VERBOSITY=0
+            shift
+            ;;
+        -F | --show-facts)
+            SHOW_FACTS="--extra-vars show_facts=true"
+            shift
+            ;;
+        -R | --show-reports)
+            SHOW_REPORT="--extra-vars do_reports=true"
+            shift
+            ;;
+        -T | --st | --skip-tags)
+            SKIP_TAGS="${SKIP_TAGS:---skip-tags=}${SKIP_TAGS:+,}$2"
+            shift 2
+            ;;
+        -t | --tags)
+            TAGS="${TAGS:---tags=}${TAGS:+,}$2"
+            shift 2
+            ;;
+        -v | --verbose)
+            VERBOSITY=$((VERBOSITY + 1))
+            shift
+            ;;
+        --)
+            shift
+            break
+            ;;
+        *)
+            stop "option non gérée : $1"
+            ;;
+    esac
+done
+
+# Argument positionnel optionnel : filtre d'hôtes
+[[ $# -gt 1 ]] && usage "trop d'arguments"
+LIMIT="${1:-$DEFAULT_LIMIT}"
+
+# ---------------------------------------------------------------------------
+# Construction des flags de verbosité pour ansible-playbook
+#
+# Niveau 0 : silencieux — ansible s'exécute sans affichage préalable de la commande
+# Niveau 1 : affiche les variables d'environnement Ansible et la commande lancée
+# Niveaux 2+ : transmet en plus -v/-vv/… à ansible-playbook
+# ---------------------------------------------------------------------------
+
+VERBOSE_FLAGS=""
+if [[ "$VERBOSITY" -ge 2 ]]; then
+    for ((i = 2; i <= VERBOSITY; i++)); do
+        VERBOSE_FLAGS="$VERBOSE_FLAGS -v"
+    done
+fi
+
+# ---------------------------------------------------------------------------
+# Exécution (dans l'environnement pixi du dépôt)
+# ---------------------------------------------------------------------------
+
+unset PYTHONPATH
+cd "$HERE" || stop "impossible de se déplacer dans $HERE"
+[[ -x "$PIXI" ]] || stop "pixi introuvable ('$PIXI') — lancez 'make venv'"
+
+ASK_VAULT=""
+if [[ -r "$VAULT_PASS_FILE" ]]; then
+    export ANSIBLE_VAULT_PASSWORD_FILE="$VAULT_PASS_FILE"
+else
+    unset ANSIBLE_VAULT_PASSWORD_FILE
+    ASK_VAULT="--ask-vault-pass"
+fi
+
+# Affiche les variables d'environnement Ansible et la commande si verbosité ≥ 1
+if [[ "$VERBOSITY" -ge 1 ]]; then
+    printenv | grep '^ANSIBLE_' | sort | sed 's/^/  /'
+    # shellcheck disable=SC2086
+    echo ">>> $PIXI run ansible-playbook $VERBOSE_FLAGS $CHECK --limit=$LIMIT" \
+        "$TAGS $SKIP_TAGS $ASK $ASK_VAULT $SHOW_FACTS $SHOW_REPORT $EXTRA_OPTIONS $PLAYBOOK"
+fi
+
+# shellcheck disable=SC2086
+"$PIXI" run ansible-playbook $VERBOSE_FLAGS $CHECK --limit="$LIMIT" \
+    $TAGS $SKIP_TAGS $ASK $ASK_VAULT $SHOW_FACTS $SHOW_REPORT \
+    $EXTRA_OPTIONS "$PLAYBOOK"

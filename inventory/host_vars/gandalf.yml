@@ -1,0 +1,60 @@
+---
+# Parameters for gandalf
+
+app_7z: true
+app_audacity: true
+app_bittorrent: true
+app_browser_policies: true
+app_calibre: true
+app_chromium: true
+app_conky: true
+app_dconf: true
+app_geany: true
+app_geeqie: true
+app_gimp: false
+app_inkscape: true
+app_kdenlive: false
+app_keepass: true
+app_kodi: true
+app_mediainfo: true
+app_mkv: true
+app_picard: true
+app_remmina: true
+app_rustdesk: true
+app_scribus: true
+# Pour mémoire, car installé dans « local_apps ».
+app_sitecopy: false
+app_sshfs: true
+app_steam: false
+app_subtitle_composer: true
+app_telegram: true
+app_vlc: true
+app_vuescan: true
+app_virt_viewer: true
+
+has_development: true
+has_nfs: true
+has_sysctl_watches: true
+has_samba: true
+has_turboprint: false
+has_wol: true
+
+grub_timeout: 3
+
+nfs_exports:
+  /home/philippe/scanner_brother: brother(rw,all_squash,anonuid=1000,anongid=1000)
+
+samba_shares:
+  scanner:
+    comment: Directory to store files written by the Brother scanner
+    path: /home/philippe/scanner_brother
+    force_user: philippe
+    force_group: philippe
+    create_mask: "0644"
+    force_create_mode: "0644"
+    directory_mask: "0755"
+    force_directory_mode: "0755"
+    public: "yes"
+    guest_ok: "yes"
+    writeable: "yes"
+    guest_account: philippe

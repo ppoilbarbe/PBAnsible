@@ -1,0 +1,66 @@
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v6.0.0
+    hooks:
+      - id: trailing-whitespace
+      - id: end-of-file-fixer
+      - id: check-yaml
+        args: [--unsafe]
+      - id: check-added-large-files
+      - id: check-merge-conflict
+#      - id: no-commit-to-branch
+#        args: [--branch, main]
+
+  - repo: https://github.com/gitleaks/gitleaks
+    rev: v8.30.1
+    hooks:
+      # Modifications indexées : bloque un secret avant qu'il ne soit commité.
+      - id: gitleaks
+        name: gitleaks (modifications indexées)
+      # Historique complet : seul contrôle utile hors commit (make check, CI), où
+      # rien n'est indexé.
+      - id: gitleaks
+        name: gitleaks (historique)
+        entry: gitleaks git --redact --verbose
+
+  - repo: local
+    hooks:
+      - id: vault-encrypted
+        name: données privées chiffrées (Ansible Vault)
+        language: pygrep
+        entry: '^\$ANSIBLE_VAULT;'
+        args: [--negate]
+        files: ^inventory/group_vars/all/network\.yml$
+
+  - repo: https://github.com/shellcheck-py/shellcheck-py
+    rev: v0.11.0.1-1
+    hooks:
+      - id: shellcheck
+        exclude: 'roles/.*/templates/'
+
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.17.7
+    hooks:
+      - id: ruff
+        args: [--fix, --exit-non-zero-on-fix]
+        files: ^plugins/
+      - id: ruff-format
+        files: ^plugins/
+
+  - repo: https://github.com/DavidAnson/markdownlint-cli2
+    rev: v0.24.2
+    hooks:
+      - id: markdownlint-cli2
+        # Sans Node sur la machine, pre-commit télécharge par défaut la dernière
+        # version publiée, même alpha : on impose la dernière LTS.
+        language_version: lts
+
+  # ansible-lint en dernier car il analyse tous les fichiers systématiquement
+  # et est significativement plus lent que les autres hooks.
+  - repo: https://github.com/ansible/ansible-lint
+    rev: v26.11.1
+    hooks:
+      - id: ansible-lint
+        # Le hook amont impose python3.14 ; on utilise le Python de l'environnement
+        # pixi (ansible-lint accepte Python >= 3.10).
+        language_version: python3

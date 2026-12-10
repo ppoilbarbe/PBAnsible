@@ -1,0 +1,50 @@
+---
+# defaults file for policies
+
+# Setting this value to false, disable all policies defined
+# below, whatever the field “wanted”.
+has_browser_policies: false
+
+browser_policies:
+  - name: Firefox policies
+    wanted: true
+    policy_file: /etc/firefox/policies/policies.json
+    values:
+    # See: about:policies#documentation
+      policies:
+        DisableAppUpdate: true
+        PasswordManagerEnabled: false
+        DisableMasterPasswordCreation: true
+        DisableFirefoxAccounts: true
+  - name: Chrome policies
+    wanted: true
+    policy_file: /etc/opt/chrome/policies/managed/policies.json
+    values:
+    # See: https://chromeenterprise.google/policies/
+      PasswordManagerEnabled: false
+      PasswordSharingEnabled: false
+      SyncDisabled: true
+      RoamingProfileSupportEnabled: false
+  - name: Chromium policies
+    wanted: true
+    policy_file: /etc/chromium/policies/managed/policies.json
+    values:
+    # See: https://chromeenterprise.google/policies/
+      PasswordManagerEnabled: false
+      PasswordSharingEnabled: false
+      SyncDisabled: true
+      RoamingProfileSupportEnabled: false
+  - name: Edge policies
+    wanted: true
+    policy_file: /etc/opt/edge/policies/managed/policies.json
+    values:
+    # See: https://learn.microsoft.com/en-us/deployedge/microsoft-edge-policies
+      # Password manager and protection
+      PasswordManagerEnabled: false
+      PasswordSharingEnabled: false
+      # Startup, home page and new tab page
+      NewTabPageContentEnabled: false
+      # Additional
+      PersonalizationReportingEnabled: false
+      SyncDisabled: true
+      # RoamingProfileSupportEnabled: false Inconnu avec Edge

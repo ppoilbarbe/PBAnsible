@@ -1,0 +1,32 @@
+---
+# Tasks for general:sysctl
+
+- name: Sysctl configuration
+  tags:
+    - sysctl
+  vars:
+    config_dir: /etc/sysctl.d
+    configs:
+      # Mainly for pycharm
+      - name: fs.inotify.max_user_watches
+        value: 524288
+        wanted: "{{ has_sysctl_watches }}"
+      - name: vm.swappiness
+        value: 0
+        wanted: "{{ has_lowest_swappiness }}"
+
+  block:
+    - name: Remove old file
+      ansible.builtin.file:
+        path: "{{ config_dir }}/50-more-watches.conf"
+        state: absent
+
+    - name: Watching files
+      tags:
+        - pycharm
+      ansible.posix.sysctl:
+        name: "{{ item.name }}"
+        sysctl_file: "{{ config_dir }}/50-local.conf"
+        value: "{{ item.value }}"
+        state: "{{ item.wanted | present_absent }}"
+      loop: "{{ configs }}"

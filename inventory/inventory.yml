@@ -1,0 +1,16 @@
+all:
+  children:
+    known:
+      hosts:
+        gandalf: {}
+        conversions: {}
+#        saroumane: {}
+#        sans-disque: {}
+#        spock: {}
+#        yoda: {}
+    proxmox:
+      hosts:
+        proxmox1: {}
+        proxmox2: {}
+        proxmox3: {}
+        proxmox4: {}

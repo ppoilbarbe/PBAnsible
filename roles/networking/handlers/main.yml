@@ -1,0 +1,20 @@
+---
+# handlers file for nfs
+
+- name: Restart autofs
+  ansible.builtin.service:
+    name: autofs
+    state: restarted
+  listen: restart-autofs
+
+- name: Restart NFS server
+  ansible.builtin.service:
+    name: nfs-server
+    state: restarted
+  listen: restart-nfs-server
+
+- name: Restart Samba server
+  ansible.builtin.service:
+    name: smbd
+    state: restarted
+  listen: restart-samba

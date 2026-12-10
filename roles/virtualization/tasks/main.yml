@@ -1,0 +1,40 @@
+---
+# Tasks file for virtualization
+
+
+- name: VM Guest
+  tags:
+    - vm-guest
+  vars:
+    gt: "{{ has_vm_guest_tools }}"
+    vrole: "{{ ansible_virtualization_role | lower }}"
+    vtype: "{{ ansible_virtualization_type | lower }}"
+    is_vm: "{{ vrole == 'guest' }}"
+    vmware: "{{ (gt == 'auto') and (vtype == 'vmware') }}"
+    kvm: "{{ (gt == 'auto') and (vtype == 'kvm') }}"
+    is_vmware: "{{ is_vm and ((gt == 'vmware') or vmware) }}"
+    is_qemu: "{{ is_vm and ((gt == 'qemu') or kvm) }}"
+    possible_values:
+      - auto
+      - vmware
+      - qemu
+      - none
+  block:
+    - name: Check VM guest wanted
+      ansible.builtin.assert:
+        fail_msg: "Choose VM guest from ({{ possible_values | join(', ') }}), not '{{ gt }}'"
+        that: "{{ has_vm_guest_tools in possible_values }}"
+
+    - name: Qemu guest tools
+      ansible.builtin.apt:
+        name:
+          - qemu-guest-agent
+          - spice-vdagent
+          - spice-webdavd
+        state: "{{ is_qemu | present_absent }}"
+
+    - name: Vmware guest tools
+      ansible.builtin.apt:
+        name:
+          - open-vm-tools
+        state: "{{ is_vmware | present_absent }}"

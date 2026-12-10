@@ -1,0 +1,55 @@
+---
+# Tasks file for general:printing
+
+- name: Printer Driver Turboprint
+  tags:
+    - turboprint
+  vars:
+    download_dir: /tmp/ansible-packages
+  block:
+    - name: Installer TurboPrint
+      ansible.builtin.import_tasks: nas_deb.yml
+      vars:
+        nas_deb_name: turboprint
+        nas_deb_url: "{{ nas_http_base }}/TurboPrint"
+        nas_deb_package: "{{ turboprint_package }}"
+      when: has_turboprint
+
+    - name: Télécharger la configuration TurboPrint
+      ansible.builtin.get_url:
+        url: "{{ nas_http_base }}/TurboPrint/turboprint-config.tar.gz"
+        dest: "{{ download_dir }}/turboprint-config.tar.gz"
+        owner: root
+        group: root
+        mode: u=rw,g=,o=
+        force: true
+      when: has_turboprint
+
+    - name: Déployer la configuration TurboPrint
+      ansible.builtin.unarchive:
+        src: "{{ download_dir }}/turboprint-config.tar.gz"
+        dest: /etc/turboprint/
+        remote_src: true
+        owner: root
+        group: root
+      when: has_turboprint
+
+    - name: Désinstaller TurboPrint
+      ansible.builtin.apt:
+        name: turboprint
+        state: absent
+        purge: true
+      when: not has_turboprint
+
+    - name: Supprimer la configuration TurboPrint
+      ansible.builtin.file:
+        path: /etc/turboprint
+        state: absent
+      when: not has_turboprint
+
+- name: Cups browsed
+  ansible.builtin.apt:
+    name: cups-browsed
+    purge: true
+    install_recommends: true
+    state: "{{ has_cups_browsing | present_absent }}"

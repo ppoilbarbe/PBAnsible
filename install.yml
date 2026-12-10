@@ -1,0 +1,34 @@
+# Playbook principal — provisionnement du réseau « Montlaur ».
+#
+# Groupes de machines :
+#   known      — PC desktop Linux Mint : provisionnement complet après installation
+#                minimale via DVD Ubuntu/Mint.
+#   proxmox    — Nœuds Proxmox : paramétrage minimal après installation via image
+#                ISO Proxmox (le déploiement Proxmox lui-même n'est pas géré ici).
+#   vmproxmox  — VMs hébergées sur les nœuds Proxmox : à l'étude, non implémenté.
+
+- name: Provisionnement complet des PC desktop
+  hosts: known
+  gather_facts: true
+  become: true
+  roles:
+    - facts
+    - users
+    - networking
+    - grub
+    - upgrade
+    - general
+    - virtualization
+    - policies
+    - languages
+    - tmp_dir
+    - reports
+
+- name: Paramétrage des nœuds Proxmox
+  hosts: proxmox
+  gather_facts: true
+  become: true
+  roles:
+    - networking
+    - facts
+    - reports

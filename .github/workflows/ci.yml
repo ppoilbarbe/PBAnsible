@@ -1,0 +1,124 @@
+name: CI
+
+on:
+  push:
+    branches: ["main", "develop"]
+    # Déclenche le pipeline de release uniquement sur les tags semver stricts (vX.Y.Z).
+    # Les tags comme v1.0.0-alpha ou v1.0 sont intentionnellement exclus.
+    tags: ["v[0-9]+.[0-9]+.[0-9]+"]
+  pull_request:
+    branches: ["main"]
+
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: "true"
+
+jobs:
+  # -------------------------------------------------------------------------
+  # Tests – exécutés sur chaque push, PR et tag semver
+  # -------------------------------------------------------------------------
+  test:
+    name: Tests
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0   # historique complet, examiné par gitleaks
+
+      - name: Mettre en place pixi
+        uses: prefix-dev/setup-pixi@v0.10.1
+        with:
+          activate-environment: true
+
+      - name: Exécuter les contrôles qualité
+        run: make check NOCONDA=1
+
+  # -------------------------------------------------------------------------
+  # Documentation – construite à chaque exécution pour détecter les erreurs
+  # (lien cassé, page absente de DOCS.md)
+  # -------------------------------------------------------------------------
+  docs:
+    name: Documentation
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Mettre en place pixi
+        uses: prefix-dev/setup-pixi@v0.10.1
+        with:
+          activate-environment: true
+
+      - name: Construire la documentation HTML
+        run: make docs NOCONDA=1
+
+      - name: Préparer le contenu de GitHub Pages
+        if: github.ref == 'refs/heads/main' && vars.PUBLISH_PAGES == 'true'
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: build/doc
+
+  # -------------------------------------------------------------------------
+  # Pages – publie la documentation, uniquement depuis main et si la variable
+  # de dépôt PUBLISH_PAGES vaut « true ». Le site est public, même lorsque le
+  # dépôt est privé : la publication (plan IP compris) est un choix explicite.
+  # -------------------------------------------------------------------------
+  pages:
+    name: Publication GitHub Pages
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/main' && vars.PUBLISH_PAGES == 'true'
+    needs: [test, docs]
+    permissions:
+      pages: write      # requis pour déployer sur GitHub Pages
+      id-token: write   # requis pour authentifier le déploiement
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+
+    steps:
+      - name: Déployer sur GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5
+
+  # -------------------------------------------------------------------------
+  # Release – assemble les archives et publie une GitHub Release
+  # -------------------------------------------------------------------------
+  release:
+    name: Publication GitHub
+    runs-on: ubuntu-latest
+    if: startsWith(github.ref, 'refs/tags/')
+    needs: [test]
+    permissions:
+      contents: write   # requis pour créer une GitHub Release
+
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Mettre en place Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.11"
+
+      - name: Installer les dépendances de build
+        run: pip install --upgrade pip
+
+      - name: Construire les archives source
+        run: make dist
+
+      - name: Extraire les notes de release
+        run: |
+          python tools/extract_changelog.py "${{ github.ref_name }}" \
+            > /tmp/release_notes.md
+
+      - name: Publier la release GitHub
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "${{ github.ref_name }}" \
+            --title "PBAnsible ${{ github.ref_name }}" \
+            --notes-file /tmp/release_notes.md \
+            dist/pbansible-*.tar.gz \
+            dist/pbansible-*.zip

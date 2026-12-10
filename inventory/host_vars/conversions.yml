@@ -1,0 +1,18 @@
+---
+# Parameters for conversions
+
+ansible_user: root
+
+app_7z: true
+app_bittorrent: true
+app_geany: true
+app_geeqie: true
+app_vlc: true
+
+has_browser_policies: true
+has_nfs: true
+
+grub_timeout: 3
+
+languages_wanted:
+  - fr

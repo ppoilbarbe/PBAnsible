@@ -1,0 +1,9 @@
+---
+# defaults file for tmp_dir
+
+# Indicates if the /tmp directory has to be mounted from
+# a RAM disk
+has_tmp_in_ram: false
+
+# Size of the wanted RAM disk
+tmp_ram_size: 500M

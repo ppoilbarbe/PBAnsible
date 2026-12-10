@@ -1,0 +1,26 @@
+---
+# Tasks file for general
+
+
+- name: Packages
+  tags:
+    - packages
+  block:
+    - name: Some preparation tweaks
+      ansible.builtin.import_tasks: prepare.yml
+
+    - name: Flatpak system
+      ansible.builtin.import_tasks: flatpak.yml
+
+    - name: Standard deb packages
+      ansible.builtin.import_tasks: deb.yml
+
+    - name: Printing system
+      tags: printing
+      ansible.builtin.import_tasks: printing.yml
+
+    - name: Vuescan
+      ansible.builtin.import_tasks: vuescan.yml
+
+    - name: Sysctl config
+      ansible.builtin.import_tasks: sysctl.yml

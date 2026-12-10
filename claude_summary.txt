@@ -1,0 +1,64 @@
+Version courante : v0.5.0
+
+## Architecture
+
+Projet Ansible de provisionnement du réseau domestique « Montlaur ».
+Playbook principal : install.yml
+
+Groupes de machines :
+  known      — PC desktop Linux Mint : provisionnement complet après DVD de base
+               Rôles : facts, users, networking, grub, upgrade, general,
+                       virtualization, policies, languages, tmp_dir, reports
+  proxmox    — Nœuds Proxmox : paramétrage minimal après image ISO Proxmox
+               Rôles : networking, facts, reports
+  vmproxmox  — VMs Proxmox : à l'étude, non implémenté
+
+## Environnement
+
+pixi : environnement du dépôt (.pixi/, Python 3.11) déclaré dans pyproject.toml
+([tool.pixi.dependencies]) — pas d'activation manuelle, `pixi run` dans chaque
+script/cible Makefile. Migration depuis conda (ansible-montlaur) : voir
+CHANGELOG.md [Unreleased].
+
+## Plugins Python
+
+plugins/filters/  — filtres Jinja2 (present_absent, ip_plan, etc.)
+plugins/modules/  — modules Ansible custom
+
+## Décisions techniques
+
+- Paquets hors dépôt (VueScan, TurboPrint) : téléchargement HTTP depuis NAS
+  via nas_http_base (http://linux:8080, résolu via /etc/hosts).
+  get_url force:true + apt deb: assure l'idempotence.
+  Dernière version cherchée dans l'index HTTP du NAS (tasks/nas_deb.yml +
+  filtre latest_version), sauf si vuescan_package / turboprint_package est défini.
+- Hostname « linux » : alias du NAS Asustor (IP 192.168.1.60) dans
+  inventory/group_vars/all/network.yml (chiffré) → injecté dans /etc/hosts par le rôle networking.
+- NFS : aucune dépendance dans le rôle general (supprimée lors de la refactorisation).
+- Modes de fichiers : notation symbolique uniquement (règle Ansible).
+- ansible_managed : une seule ligne (configuré dans ansible.cfg).
+- force_handlers = true (ansible.cfg) : handlers notifiés exécutés malgré l'échec
+  d'une tâche ultérieure.
+- Hook pre-commit ansible-lint : `language_version: python3` surcharge le
+  python3.14 imposé en amont, absent de l'environnement pixi (Python 3.11).
+  La CI n'installe donc plus Python 3.14.
+- Hook markdownlint-cli2 : `language_version: lts` (Node téléchargé par pre-commit).
+  Par défaut, nodeenv prend la dernière version publiée et plante sur une alpha.
+- Documentation HTML (make docs, ou make docs-view pour l'ouvrir) : pandoc (un seul paquet conda) plutôt que mkdocs
+  (41 paquets, sources à regrouper dans un dossier). Format d'entrée gfm, comme
+  sur GitHub. tools/docs/ : template.html, style.css, filter.lua (liens .md -> .html,
+  mermaid). DOCS.md -> index.html ; tout README de rôle/plugin doit y figurer.
+- GitHub Pages : job « pages » de la CI inactif tant que la variable de dépôt
+  PUBLISH_PAGES ne vaut pas true (site public alors que le dépôt est privé).
+- Secrets : gitleaks dans pre-commit, deux passages (modifications indexées, et
+  historique complet car rien n'est indexé dans make check ou la CI ; d'où
+  fetch-depth: 0 dans le job test). Aucun secret dans le dépôt.
+- make dist : git archive de HEAD (fichiers commités seulement).
+- Licence : GPL-3.0-or-later (LICENSE, pyproject.toml, meta/main.yml de chaque rôle).
+  Tout nouveau rôle doit la déclarer.
+- Auteur : Marcel Spock <mrspock@cardolan.net>, société PBMou (meta/main.yml de chaque rôle,
+  pyproject.toml, modules, README).
+- Adresses fixes du réseau (variable ips : MAC, appareils) : chiffrées avec Ansible
+  Vault dans inventory/group_vars/all/network.yml (make vault-edit). Mot de passe dans
+  ~/.config/pbansible/vault-pass, hors dépôt. Le hook vault-encrypted refuse ce
+  fichier en clair. Ne pas recréer group_vars/all.yml : ignoré si group_vars/all/ existe.

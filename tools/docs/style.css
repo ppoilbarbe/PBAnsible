@@ -1,0 +1,72 @@
+:root {
+  color-scheme: light dark;
+  --text: light-dark(#1f2328, #e6edf3);
+  --background: light-dark(#ffffff, #14181d);
+  --panel: light-dark(#f3f5f7, #20262d);
+  --border: light-dark(#d0d7de, #3a424b);
+  --link: light-dark(#0a58b0, #7ab7ff);
+}
+
+body {
+  margin: 0;
+  color: var(--text);
+  background: var(--background);
+  font: 1rem/1.6 system-ui, sans-serif;
+}
+
+a { color: var(--link); }
+
+header {
+  padding: 0.75rem 1.5rem;
+  background: var(--panel);
+  border-bottom: 1px solid var(--border);
+  font-weight: 600;
+}
+
+.page {
+  display: flex;
+  gap: 2.5rem;
+  max-width: 78rem;
+  margin: 0 auto;
+  padding: 1rem 1.5rem 3rem;
+}
+
+nav {
+  position: sticky;
+  top: 1rem;
+  flex: 0 0 15rem;
+  align-self: flex-start;
+  max-height: calc(100vh - 2rem);
+  overflow-y: auto;
+  font-size: 0.875rem;
+}
+
+nav ul { margin: 0; padding-left: 1rem; list-style: none; }
+nav > ul { padding-left: 0; }
+nav li { margin: 0.25rem 0; }
+
+main { flex: 1; min-width: 0; }
+
+h1, h2, h3, h4 { line-height: 1.25; margin: 2rem 0 0.75rem; }
+h1:first-child { margin-top: 0.5rem; }
+h1 { border-bottom: 1px solid var(--border); padding-bottom: 0.3rem; }
+
+table { display: block; overflow-x: auto; border-collapse: collapse; }
+th, td { padding: 0.35rem 0.75rem; border: 1px solid var(--border); }
+th { background: var(--panel); }
+
+code { padding: 0.1em 0.3em; border-radius: 4px; background: var(--panel); font-size: 0.9em; }
+pre { padding: 0.75rem 1rem; border-radius: 6px; background: var(--panel); overflow-x: auto; }
+pre code { padding: 0; background: none; }
+
+/* Les couleurs du schéma et de la coloration syntaxique sont prévues pour un
+   fond clair. */
+pre.mermaid, div.sourceCode, div.sourceCode pre, div.sourceCode code {
+  color: #1f2328;
+  background: #f3f5f7;
+}
+
+@media (max-width: 50rem) {
+  .page { display: block; }
+  nav { position: static; max-height: none; margin-bottom: 1.5rem; }
+}

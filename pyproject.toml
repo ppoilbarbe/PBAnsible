@@ -1,0 +1,46 @@
+[build-system]
+requires = ["setuptools>=77"]  # license au format SPDX (PEP 639)
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pbansible"
+version = "0.5.0"
+description = "Provisionnement et gestion automatisée de PC Linux avec Ansible."
+authors = [{ name = "Marcel Spock", email = "mrspock@cardolan.net" }]
+license = "GPL-3.0-or-later"
+license-files = ["LICENSE"]
+requires-python = ">=3.11"
+
+# ---------------------------------------------------------------------------
+# Pixi – environnement (remplace l'environnement conda « ansible-montlaur »)
+# ---------------------------------------------------------------------------
+[tool.pixi.workspace]
+channels = ["conda-forge"]
+platforms = ["linux-64"]
+
+[tool.pixi.dependencies]
+python = "3.11.*"
+ansible = "*"
+paramiko = "*"
+ansible-lint = "*"
+ruff = "*"
+pre-commit = "*"
+shellcheck = "*"
+gh = "*"
+pandoc = "*"
+
+# ---------------------------------------------------------------------------
+# Ruff – linter et formateur (remplace black, isort, flake8)
+# ---------------------------------------------------------------------------
+[tool.ruff]
+line-length = 88
+target-version = "py311"
+src = ["plugins/filters", "plugins/modules"]
+
+[tool.ruff.lint]
+select = ["E", "W", "F", "I", "N", "UP", "C4", "PIE", "SIM"]
+# C408 : dict() est la convention Ansible pour argument_spec — ne pas convertir en littéral
+ignore = ["C408"]
+
+[tool.ruff.format]
+quote-style = "double"

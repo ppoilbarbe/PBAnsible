@@ -1,0 +1,9 @@
+"Plan d'adressage Montlaur"
+"Actif","IP fixe","Nom", "Commentaire","MAC address"
+{% for ip, defs in ips.items() %}
+"{{ defs.enabled | ternary("✓", "")}}","{{ ip_prefix }}.{{ ip }}","{{ defs.names | join("\n") }}","{{ defs.comment }}","{{ defs.mac | join("\n") }}"
+{% endfor %}
+
+
+,"Network:","{{ ip_prefix }}/24"
+,"DHCP:","{{ dhcp.start }}","{{ dhcp.end }}"

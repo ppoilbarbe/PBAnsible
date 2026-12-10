@@ -1,0 +1,4 @@
+---
+# defaults file for virtualization
+
+has_vm_guest_tools: auto

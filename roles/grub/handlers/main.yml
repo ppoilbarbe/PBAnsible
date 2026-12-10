@@ -1,0 +1,9 @@
+---
+# handlers file for grub
+
+- name: Update grub
+  ansible.builtin.command:
+    cmd: update-grub
+  register: grub_updated
+  changed_when: true
+  listen: update-grub

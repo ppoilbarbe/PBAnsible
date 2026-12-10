@@ -1,0 +1,40 @@
+---
+# Tasks file for general:vuescan
+
+- name: Vuescan
+  tags:
+    - packages
+    - vuescan
+  vars:
+    download_dir: /tmp/ansible-packages
+  block:
+    - name: Installer VueScan
+      ansible.builtin.import_tasks: nas_deb.yml
+      vars:
+        nas_deb_name: vuescan
+        nas_deb_url: "{{ nas_http_base }}/VueScan"
+        nas_deb_package: "{{ vuescan_package }}"
+      when: app_vuescan
+
+    - name: Déployer la configuration VueScan
+      ansible.builtin.get_url:
+        url: "{{ nas_http_base }}/VueScan/vuescanrc"
+        dest: /etc/.vuescanrc
+        owner: root
+        group: root
+        mode: u=rwx,g=r,o=r
+        force: true
+      when: app_vuescan
+
+    - name: Désinstaller VueScan
+      ansible.builtin.apt:
+        name: vuescan
+        state: absent
+        purge: true
+      when: not app_vuescan
+
+    - name: Supprimer la configuration VueScan
+      ansible.builtin.file:
+        path: /etc/.vuescanrc
+        state: absent
+      when: not app_vuescan

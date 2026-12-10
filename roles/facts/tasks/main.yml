@@ -1,0 +1,59 @@
+---
+# tasks file for facts
+
+- name: Facts management
+  tags: facts
+  block:
+    - name: Create directory for ansible custom facts
+      tags:
+        - print
+        - architecture
+      ansible.builtin.file:
+        state: "{{ has_custom_facts | directory_absent }}"
+        recurse: true
+        path: /etc/ansible/facts.d
+
+    - name: Install custom facts
+      tags:
+        - print
+        - architecture
+      ansible.builtin.template:
+        src: "{{ item }}.py"
+        dest: "/etc/ansible/facts.d/{{ item }}.fact"
+        owner: root
+        group: root
+        mode: u=rwx,g=rx,o=rx
+      notify: reload-facts
+      loop:
+        - printers
+        - architectures
+        - processor
+      when: has_custom_facts
+
+    - name: Force facts handler to run now
+      tags:
+        - print
+        - architecture
+      ansible.builtin.meta: flush_handlers
+      when: has_custom_facts
+
+    - name: Print all standard available facts
+      tags:
+        - print-facts
+      ansible.builtin.debug:
+        var: ansible_facts
+      when: show_facts or (ansible_verbosity >= 1)
+
+    - name: Print serial number
+      tags:
+        - print-serial
+      ansible.builtin.debug:
+        var: ansible_product_serial
+      when: show_facts or (ansible_verbosity >= 1)
+
+    - name: Print host vars
+      tags:
+        - print-host
+      ansible.builtin.debug:
+        var: vars
+      when: show_facts or (ansible_verbosity >= 1)

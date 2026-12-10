@@ -1,0 +1,17 @@
+---
+# defaults file for languages
+
+has_language_management: false
+# Set it to null to not modify the current system locale.
+languages_system_locale: fr_FR.UTF-8
+languages_wanted:
+  - fr
+  - ru
+# Even if we ask for a limited set of languages, some are still
+# installed!!!
+languages_to_remove:
+  - de
+  - es
+  - it
+  - pt
+  - zh

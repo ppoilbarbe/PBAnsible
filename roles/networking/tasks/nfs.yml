@@ -1,0 +1,118 @@
+---
+# tasks file for networking:nfs
+- name: Nfs system
+  tags:
+    - nfs
+  vars:
+    client_wanted: "{{ has_nfs }}"
+    server_wanted: "{{ has_nfs_server and ((nfs_exports | length) != 0) }}"
+    nfs_wanted: "{{ client_wanted or server_wanted }}"
+  block:
+    - name: NFS common packages
+      ansible.builtin.apt:
+        state: "{{ nfs_wanted | present_absent }}"
+        purge: true
+        install_recommends: true
+        name:
+          - nfs-common
+      when: nfs_wanted or can_remove_nfs
+
+    - name: NFS server packages
+      ansible.builtin.apt:
+        state: "{{ server_wanted | present_absent }}"
+        purge: true
+        install_recommends: true
+        name:
+          - nfs-kernel-server
+      when: nfs_wanted or can_remove_nfs
+
+    - name: Autofs packages
+      ansible.builtin.apt:
+        state: "{{ client_wanted | present_absent }}"
+        purge: true
+        install_recommends: true
+        name:
+          - autofs
+      when: nfs_wanted or can_remove_nfs
+
+    - name: NFS client and auto mounts
+      tags:
+        - nfs-client
+      block:
+        - name: Create /data directory
+          ansible.builtin.file:
+            state: directory
+            path: /data
+            owner: root
+            group: root
+            mode: u=rwx,g=rx,o=rx
+          notify:
+            - restart-autofs
+          when: client_wanted
+
+        - name: Update autofs configuration
+          ansible.builtin.lineinfile:
+            path: /etc/autofs.conf
+            line: browse_mode = yes
+            regex: '^\s*browse_mode\s*='
+          notify:
+            - restart-autofs
+          when: client_wanted
+
+        - name: Configure autofs master map
+          ansible.builtin.copy:
+            src: files/data.autofs
+            dest: /etc/auto.master.d/data.autofs
+            owner: root
+            group: root
+            mode: u=rw,g=r,o=r
+          notify:
+            - restart-autofs
+          when: client_wanted
+
+        - name: Configure autofs data map
+          ansible.builtin.copy:
+            src: files/auto.data
+            dest: /etc/auto.data
+            owner: root
+            group: root
+            mode: u=rw,g=r,o=r
+          notify:
+            - restart-autofs
+          when: client_wanted
+
+        - name: Force handler to run now to restart autofs
+          ansible.builtin.meta: flush_handlers
+
+        - name: Remove autofs config
+          ansible.builtin.file:
+            path: "{{ item }}"
+            state: absent
+          when: can_remove_nfs and not client_wanted
+          loop:
+            - /etc/auto.master.d/data.autofs
+            - /etc/auto.data
+            - /data
+
+    - name: Nfs exports
+      tags:
+        - nfs-server
+      vars:
+        export_file: /etc/exports
+      block:
+        - name: Configure export map
+          ansible.builtin.template:
+            src: exports.j2
+            dest: "{{ export_file }}"
+            owner: root
+            group: root
+            mode: u=rw,g=r,o=r
+          notify:
+            - restart-nfs-server
+          when: server_wanted
+
+        - name: Remove export map
+          ansible.builtin.file:
+            path: "{{ export_file }}"
+            state: absent
+          when: can_remove_nfs and not server_wanted

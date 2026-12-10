@@ -1,0 +1,14 @@
+---
+# Tasks for general:prepare
+
+- name: Preparation tweaks
+  tags:
+    - prepare
+  block:
+    - name: Prepare root for gpg
+      ansible.builtin.file:
+        path: /root/.gnupg
+        state: directory
+        owner: root
+        group: root
+        mode: u=rwx,g=,o=

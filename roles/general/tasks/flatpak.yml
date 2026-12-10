@@ -1,0 +1,68 @@
+---
+# Tasks for general:flatpak
+
+- name: Flatpak system
+  tags:
+    - flatpak
+  vars:
+    wrapper_bin_dir: /usr/local/bin
+    wrapper_name: flatpak-run-wrapper
+    wrapper_path: "{{ wrapper_bin_dir }}/{{ wrapper_name }}"
+  block:
+    - name: Flatpak setup
+      community.general.flatpak_remote:
+        name: flathub
+        flatpakrepo_url: https://flathub.org/repo/flathub.flatpakrepo
+
+    - name: Flatpak wrapper setup
+      ansible.builtin.template:
+        src: flatpak-run-wrapper.sh
+        dest: "{{ wrapper_path }}"
+        owner: root
+        group: root
+        mode: u=rwx,g=rx,o=rx
+
+    - name: Flatpak applications
+      community.general.flatpak:
+        name: "{{ item.name }}"
+        state: "{{ item.wanted | present_absent }}"
+      loop: "{{ flatpak_packages }}"
+
+    - name: Flatpak communications
+      ansible.builtin.command:
+        argv:
+          - flatpak
+          - override
+          - --system
+          - --talk-name=org.freedesktop.Flatpak
+          - "{{ item.name }}"
+      changed_when: true
+      when: item.wanted and (item.communicates | default(false))
+      loop: "{{ flatpak_packages }}"
+
+    - name: Flatpak app wrapping
+      ansible.builtin.file:  # noqa risky-file-permissions
+        src: "{{ item.wanted | ternary(wrapper_name, omit) }}"
+        path: "{{ wrapper_bin_dir }}/{{ flatpak_basename }}"
+        state: "{{ (item.wanted and not sdk) | link_absent }}"
+      vars:
+        flatpak_basename: "{{ item.name | regex_replace('^.*\\.(.*)$', '\\1') | lower }}"
+        sdk: "{{ item.sdk | default(false) }}"
+      loop: "{{ flatpak_packages }}"
+
+    - name: Flatpak app aliases
+      ansible.builtin.file:  # noqa risky-file-permissions
+        src: "{{ wanted | ternary(flatpak_basename, omit) }}"
+        path: "{{ wrapper_bin_dir }}/{{ alias_name }}"
+        state: "{{ wanted | link_absent }}"
+      vars:
+        wanted: "{{ item[0] }}"
+        alias_name: "{{ item[2] }}"
+        flatpak_basename: "{{ item[1] | regex_replace('^.*\\.(.*)$', '\\1') | lower }}"
+      loop: "{{ flatpak_packages | multi_zip_dict(attributes=['wanted', 'name', 'aliases'], unknown=[]) }}"
+
+    - name: Remove old flatpak applications aliases
+      ansible.builtin.file:
+        path: "{{ wrapper_bin_dir }}/{{ item[1] }}"
+        state: absent
+      loop: "{{ flatpak_packages | multi_zip_dict(attributes=['name', 'old_aliases'], unknown=[]) }}"

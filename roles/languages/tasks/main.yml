@@ -1,0 +1,94 @@
+---
+# tasks file for languages
+
+- name: Unwanted languages
+  tags:
+    - languages
+  when: has_language_management
+  vars:
+    common_to_wanted_and_unwanted:
+      - poppler
+      - poppler-data
+      - fonts-noto-core
+  block:
+    - name: Provide check-language-support
+      ansible.builtin.apt:
+        state: present
+        purge: true
+        install_recommends: true
+        name:
+          - language-selector-common
+      when: has_language_management
+
+    # Some language packs are installed, even if not asked for
+    - name: Get packages for unwanted languages
+      ansible.builtin.command:
+        argv:
+          - check-language-support
+          - --show-installed
+          - -l
+          - "{{ item }}"
+      loop: "{{ languages_to_remove }}"
+      register: unwanted_language_packages
+      failed_when: false
+      # Needed to avoid ansible-lint error (tell that this action is
+      # to be done each time).
+      # False: it executes the command, but it is not registered as changed.
+      changed_when: false
+      # Can be run harmless, even in check mode
+      check_mode: false
+
+    - name: Get packages for wanted languages
+      ansible.builtin.command:
+        argv:
+          - check-language-support
+          - --show-installed
+          - -l
+          - "{{ item }}"
+      loop: "{{ languages_wanted }}"
+      register: language_packages
+      failed_when: false
+      # Needed to avoid ansible-lint error (tell that this action is
+      # to be done each time).
+      # False: it executes the command, but it is not registered as changed.
+      changed_when: false
+      # Can be run harmless, even in check mode
+      check_mode: false
+
+    - name: Unwanted language packs
+      ansible.builtin.apt:
+        state: absent
+        purge: true
+        install_recommends: true
+        # Poppler is common to all languages
+        name: "{{ item | split | reject('search', *common_to_wanted_and_unwanted) }}"
+      loop: "{{ unwanted_language_packages.results | map(attribute='stdout') }}"
+
+    - name: Needed packages for asked languages
+      tags:
+        - languages
+      ansible.builtin.debug:
+        var: language_packages
+        verbosity: 1
+
+    - name: Language packs
+      ansible.builtin.apt:
+        state: present
+        purge: true
+        install_recommends: true
+        name: "{{ item | split }}"
+      loop: "{{ language_packages.results | map(attribute='stdout') }}"
+      failed_when: false
+
+    - name: Set default locale
+      tags:
+        - locale
+      vars:
+        wanted_locale: "{{ languages_system_locale }}"
+      ansible.builtin.template:
+        src: locale
+        dest: /etc/default/locale
+        owner: root
+        group: root
+        mode: u=rw,g=r,o=r
+      when: languages_system_locale is not none

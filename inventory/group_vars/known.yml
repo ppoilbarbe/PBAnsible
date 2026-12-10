@@ -1,0 +1,32 @@
+ansible_connection: ssh
+ansible_python_interpreter: /usr/bin/python3
+
+# URL de base du NAS pour les paquets binaires hors dépôt (VueScan, TurboPrint…).
+# Le NAS doit exposer un serveur HTTP (virtualhost ou service direct) à cette adresse.
+# Le nom d'hôte « linux » est résolu via /etc/hosts (géré par le rôle networking,
+# entrée IP 60 dans group_vars/all/network.yml, chiffré).
+# Structure attendue sous cette URL : voir roles/general/README.md.
+nas_http_base: http://linux:8080
+
+has_custom_facts: true
+has_grub_config: true
+has_language_management: true
+has_local_hosts: true
+has_ip_plan_csv: true
+has_local_users: true
+
+can_remove_nfs: true
+ubuntu_codename: noble
+accounts:
+  philippe:
+    id: 1000
+    comment: Philippe
+    state: present
+  elena:
+    id: 1001
+    comment: Elena
+    state: present
+  verena:
+    id: 1002
+    comment: Verena
+    state: present

@@ -1,0 +1,42 @@
+---
+# Tasks for general:deb
+
+- name: Deb packages
+  tags:
+    - deb
+  vars:
+    wanted_packages: "{{ deb_packages | selectattr('wanted', 'equalto', true) | map(attribute='name') }}"
+    unwanted_packages: "{{ deb_packages | selectattr('wanted', 'equalto', false) | map(attribute='name') }}"
+  block:
+    - name: Info about general packages to install
+      ansible.builtin.debug:
+        msg: "Packages to install: {{ wanted_packages | join(', ') }}"
+
+    - name: Apt key for Phoerious (keepassxc)
+      apt_key_file:
+        id: D89C66D0E31FEA2874EBD20561922AB60068FCD6
+        keyring: phoerious-keepassxc
+        state: "{{ app_keepass | present_absent }}"
+
+    - name: Phoerious (keepassxc) repository
+      ansible.builtin.apt_repository:
+        repo: "deb [arch=amd64] https://ppa.launchpadcontent.net/phoerious/keepassxc/ubuntu {{ ubuntu_codename }} main"
+        filename: phoerious-keepassxc
+        state: "{{ app_keepass | present_absent }}"
+
+    - name: Add packages
+      ansible.builtin.apt:
+        name: "{{ wanted_packages }}"
+        purge: true
+        install_recommends: true
+        state: present
+
+    - name: Info about general packages to remove
+      ansible.builtin.debug:
+        msg: "Packages to remove: {{ unwanted_packages | join(', ') }}"
+
+    - name: Remove packages
+      ansible.builtin.apt:
+        name: "{{ unwanted_packages }}"
+        purge: true
+        state: absent

@@ -1,0 +1,12 @@
+---
+# tasks file for tmp_dir
+
+- name: /tmp in RAM
+  tags:
+    - tmpdir
+  ansible.posix.mount:
+    fstype: tmpfs
+    opts: "defaults,noatime,mode=1777,size={{ tmp_ram_size }}"
+    path: /tmp
+    src: tmpfs
+    state: "{{ has_tmp_in_ram | present_absent }}"

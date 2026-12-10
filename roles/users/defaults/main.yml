@@ -1,0 +1,5 @@
+---
+# defaults file for users
+
+has_local_users: false
+accounts: {}

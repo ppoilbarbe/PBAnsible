@@ -1,0 +1,23 @@
+---
+# tasks file for networking:wol
+
+- name: WOL
+  tags:
+    - wol
+  vars:
+    wol_script: /usr/local/bin/wol_all
+  block:
+    - name: Ajout WOL sur les périphériques connus
+      ansible.builtin.template:
+        src: wol.sh
+        dest: "{{ wol_script }}"
+        owner: root
+        group: root
+        mode: u=rwx,g=rx,o=rx
+      when: has_wol
+
+    - name: Suppression WOL sur les périphériques connus
+      ansible.builtin.file:
+        path: "{{ wol_script }}"
+        state: absent
+      when: not has_wol

@@ -1,0 +1,181 @@
+---
+# defaults file for general
+
+app_7z: false
+app_audacity: false
+app_bittorrent: false
+app_calibre: false
+app_chromium: false
+app_conky: false
+app_dconf: false
+app_discord: false
+app_geany: false
+app_geeqie: false
+app_gimp: false
+app_inkscape: false
+app_kdenlive: false
+app_keepass: false
+app_kodi: false
+app_mediainfo: false
+app_mkv: false
+app_multitouch: false
+app_picard: false
+app_pycharm: false
+app_remmina: false
+app_rustdesk: false
+app_scribus: false
+app_sitecopy: false
+app_sshfs: false
+app_steam: false
+app_subtitle_composer: false
+app_telegram: false
+# Visualiseur SPICE
+app_virt_viewer: false
+app_vlc: false
+app_vuescan: false
+app_zoom: false
+
+has_development: false
+has_cups_browsing: false
+# Paquets servis via nas_http_base (défini dans group_vars/known.yml).
+# Le .deb est téléchargé à chaque run (force: true) ; apt n'installe que si
+# la version diffère de celle déjà présente (idempotence assurée par apt).
+# "" : dernière version présente sur le NAS ; sinon, nom du fichier à installer.
+# L'activation dépend uniquement de app_vuescan / has_turboprint.
+vuescan_package: ""      # ex: vuescan_9.8.60.0-0_amd64.deb
+turboprint_package: ""   # ex: turboprint_2.56-1_amd64.deb
+has_turboprint: false
+has_sysctl_watches: false
+has_lowest_swappiness: true
+
+deb_packages:
+  - name: apt-file
+    wanted: true
+  - name: autoconf
+    wanted: "{{ has_development }}"
+  - name: autogen
+    wanted: "{{ has_development }}"
+  - name: chromium
+    wanted: "{{ app_chromium }}"
+  - name: conky-all
+    wanted: "{{ app_conky }}"
+  - name: dconf-editor
+    wanted: "{{ app_dconf }}"
+  - name: evolution-data-server
+    why: Installé par défaut, mais non nécessaire, voire carrément inutile
+    wanted: false
+  - name: ffmpeg
+    wanted: "{{ app_mkv or app_mediainfo or app_vlc }}"
+  - name: geany
+    wanted: "{{ app_geany }}"
+  - name: geany-plugins
+    wanted: "{{ app_geany }}"
+  - name: git
+    wanted: "{{ has_development }}"
+  - name: gitg
+    wanted: "{{ has_development }}"
+  - name: gparted
+    wanted: true
+  - name: gprename
+    wanted: true
+  - name: keepassxc
+    wanted: "{{ app_keepass }}"
+#  - name: kodi
+#    wanted: "{{ app_kodi }}"
+  - name: libxcb-cursor0
+    wanted: "{{ app_calibre }}"
+  - name: mediainfo
+    wanted: "{{ app_mediainfo }}"
+
+  - name: make
+    wanted: "{{ has_development }}"
+  - name: meld
+    wanted: "{{ has_development }}"
+  - name: mkvtoolnix-gui
+    wanted: "{{ app_mkv }}"
+  - name: picard
+    wanted: "{{ app_picard }}"
+  - name: python3-pymediainfo
+    wanted: "{{ app_mkv or app_mediainfo }}"
+  # qpdf: déchiffrer les fichiers pdf et retirer les protections
+  - name: qpdf
+    wanted: true
+  - name: sshfs
+    wanted: "{{ app_sshfs }}"
+  - name: sitecopy
+    wanted: "{{ app_sitecopy }}"
+  - name: touchegg
+    wanted: "{{ app_multitouch }}"
+  - name: 7zip
+    wanted: "{{ app_7z }}"
+  - name: zip
+    wanted: true
+  - name: unzip
+    wanted: true
+  - name: wakeonlan
+    wanted: "{{ has_wol }}"
+  - name: virt-viewer
+    why: Connexion console SPICE pour Proxmox
+    wanted: "{{ app_virt_viewer }}"
+
+  # Libraries
+  - name: libneon27-gnutls-dev
+    why: to build sitecopy
+    wanted: "{{ has_development }}"
+
+# If you want an alias for a flatpak application add field
+# “aliases” as a list (or put an empty list if you want it everywhere).
+# For example the "pycharm-community" command can be aliased "pycharm".
+# If you have renamed an alias, to remove the old one, put its name in a
+# field named "old_aliases", which is also a list.
+# communicates: true/false (false par défaut). Autorise le lancement d'applications vif flatpak-spawn ou xdg-open
+flatpak_packages:
+  - name: org.audacityteam.Audacity
+    wanted: "{{ app_audacity }}"
+  - name: com.discordapp.Discord
+    wanted: "{{ app_discord }}"
+  - name: com.github.tchx84.Flatseal
+#    old_aliases: [ just_as_an_example ]
+    wanted: true
+  - name: org.geeqie.Geeqie
+    wanted: "{{ app_geeqie }}"
+    # Pour lancer les plugins
+    communicates: true
+  - name: fr.handbrake.ghb
+    wanted: "{{ app_mkv }}"
+  - name: fr.handbrake.ghb.Plugin.IntelMediaSDK
+    # wanted: "{{ app_mkv }}"
+    wanted: false
+    sdk: true
+  - name: org.gimp.GIMP
+    wanted: "{{ app_gimp }}"
+  - name: org.inkscape.Inkscape
+    wanted: "{{ app_inkscape }}"
+  - name: org.kde.kdenlive
+    wanted: "{{ app_kdenlive }}"
+  - name: tv.kodi.Kodi
+    wanted: "{{ app_kodi }}"
+  - name: com.jetbrains.PyCharm-Community
+    aliases: [pycharm]
+    wanted: "{{ app_pycharm }}"
+  - name: org.qbittorrent.qBittorrent
+    wanted: "{{ app_bittorrent }}"
+  - name: org.remmina.Remmina
+    wanted: "{{ app_remmina }}"
+  - name: com.rustdesk.RustDesk
+    wanted: "{{ app_rustdesk }}"
+  - name: net.scribus.Scribus
+    wanted: "{{ app_scribus }}"
+  - name: com.valvesoftware.Steam
+    wanted: "{{ app_steam }}"
+  - name: org.kde.subtitlecomposer
+    wanted: "{{ app_subtitle_composer }}"
+  - name: com.viber.Viber
+    wanted: false
+  - name: org.telegram.desktop
+    wanted: "{{ app_telegram }}"
+    aliases: [telegram]
+  - name: org.videolan.VLC
+    wanted: "{{ app_vlc }}"
+  - name: us.zoom.Zoom
+    wanted: "{{ app_zoom }}"

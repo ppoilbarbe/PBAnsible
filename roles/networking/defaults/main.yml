@@ -1,0 +1,20 @@
+---
+# defaults file for network_montlaur
+
+has_local_hosts: false
+has_ip_plan_csv: false
+has_nfs: false
+has_nfs_server: false
+has_wol: false
+has_samba: false
+
+# Used only if has_local_hosts is true
+# It only changes the way hosts is built.
+has_local_hosts_standard: false
+can_remove_nfs: false
+
+# Key = export point
+# Value = parameters
+nfs_exports: {}
+
+samba_shares: {}

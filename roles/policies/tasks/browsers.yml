@@ -1,0 +1,48 @@
+---
+# tasks file for packages/firefox
+
+- name: Web browser policies
+  tags:
+    - browser-policies
+  block:
+    - name: Manage policies directories
+      vars:
+        wanted: "{{ has_browser_policies and item.wanted }}"
+        dir_name: "{{ item.policy_file | dirname }}"
+      ansible.builtin.file:
+        path: "{{ dir_name }}"
+        state: directory
+        owner: root
+        group: root
+        mode: u=rwx,g=rx,o=rx
+      # Don't remove directory since it may contain other policies from elsewhere.
+      when: wanted
+      loop: "{{ browser_policies }}"
+      loop_control:
+        label: "{{ item.name }}, wanted={{ wanted }}, dir={{ dir_name }}"
+
+    - name: Install browser policies
+      vars:
+        policies: "{{ item['values'] }}"
+        wanted: "{{ has_browser_policies and item.wanted }}"
+      ansible.builtin.template:
+        src: browser_policies.json.j2
+        dest: "{{ item.policy_file }}"
+        owner: root
+        group: root
+        mode: u=rw,g=r,o=r
+      when: wanted
+      loop: "{{ browser_policies }}"
+      loop_control:
+        label: "{{ item.name }}, wanted={{ wanted }}"
+
+    - name: Remove browser policies
+      vars:
+        wanted: "{{ has_browser_policies and item.wanted }}"
+      ansible.builtin.file:
+        path: "{{ item.policy_file }}"
+        state: absent
+      when: not wanted
+      loop: "{{ browser_policies }}"
+      loop_control:
+        label: "{{ item.name }}, wanted={{ wanted }}"

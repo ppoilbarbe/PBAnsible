@@ -1,0 +1,12 @@
+---
+# vars file for networking
+
+# Voir le fichier IP_PLAN.md à la racine du projet.
+
+ip_prefix: 192.168.1
+dhcp:
+  start: 192.168.1.16
+  end: 192.168.1.47
+
+# Les adresses fixes (variable ips) sont dans l'inventaire, chiffrées :
+# inventory/group_vars/all/network.yml (voir le README du rôle).

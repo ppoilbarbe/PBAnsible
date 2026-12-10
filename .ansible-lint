@@ -1,0 +1,10 @@
+skip_list:
+  - experimental           # violations expérimentales ignorées
+  - var-naming[no-role-prefix]  # à revoir
+
+# Modules issus de collections non installées dans l'environnement pre-commit
+mock_modules:
+  - ansible.posix.mount
+  - ansible.posix.sysctl
+  - community.general.flatpak
+  - community.general.flatpak_remote

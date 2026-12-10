@@ -1,0 +1,23 @@
+---
+# tasks file for reports
+
+- name: Report variables
+  tags:
+    - reports
+  vars:
+    var_prefix:
+      - app
+      - can
+      - has
+      - ssh
+      - nfs
+      - user
+      - default
+      - grub
+      - samba
+    extract_re:
+      - "({{ var_prefix | join('|') }})_.+"
+      - "local_(apt|conda).+"
+  ansible.builtin.debug:
+    msg: "{{ lookup('ansible.builtin.vars', 'vars') | extract_vars(extract_re) }}"
+  when: do_reports

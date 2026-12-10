@@ -1,0 +1,68 @@
+# {{ ansible_managed }}
+{% if avahi_hosts %}
+# This file is part of avahi.
+#
+# avahi is free software; you can redistribute it and/or modify it
+# under the terms of the GNU Lesser General Public License as
+# published by the Free Software Foundation; either version 2 of the
+# License, or (at your option) any later version.
+#
+# avahi is distributed in the hope that it will be useful, but WITHOUT
+# ANY WARRANTY; without even the implied warranty of MERCHANTABILITY
+# or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public
+# License for more details.
+#
+# You should have received a copy of the GNU Lesser General Public
+# License along with avahi; if not, write to the Free Software
+# Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA 02111-1307
+# USA.
+
+# This file contains static ip address <-> host name mappings.  These
+# can be useful to publish services on behalf of a non-avahi enabled
+# device. Please bear in mind that host names are expected to be
+# fully qualified domain names, i.e. ending in .local!
+
+# See avahi.hosts(5) for more information on this configuration file!
+
+# Examples:
+# 192.168.0.1 router.local
+# 2001::81:1 test.local
+{% else %}
+127.0.0.1        localhost.localdomain localhost
+{%   if not has_local_hosts_standard %}
+127.0.1.1        {{ inventory_hostname }}
+{%   endif %}
+{% endif %}
+
+{% for ip, defs in local_ips.items() %}
+{%   set comment = "" %}
+{%   set comment_host = "" %}
+{%   if defs.comment != "" %}
+{%     set comment_host = " # " + defs.comment %}
+{%   endif %}
+{%   if avahi_hosts %}
+{%     set host_list = "names" | extract(defs) | append_all(".local") | join(" ") %}
+{%     if not defs.enabled %}
+{%       set comment = "# " %}
+{%     endif %}
+{%   else %}
+{%     if ((not has_local_hosts_standard)
+         and inventory_hostname in defs.names) or not defs.enabled %}
+{%       set comment = "# " %}
+{%     endif %}
+{%     set host_list = "names" | extract(defs) | join(" ") %}
+{%   endif %}
+{{ "%-16s %-20s%s" | format(comment + ip_prefix + "." + (ip | string), host_list, comment_host) }}
+{% endfor %}
+{% if avahi_hosts %}
+{{ ip_prefix }}.254    mafreebox.local freeboxserver.local
+{% else %}
+{{ ip_prefix }}.254    mafreebox mafreebox.freebox.fr freeboxserver
+
+# The following lines are desirable for IPv6 capable hosts
+::1     ip6-localhost ip6-loopback
+fe00::0 ip6-localnet
+ff00::0 ip6-mcastprefix
+ff02::1 ip6-allnodes
+ff02::2 ip6-allrouters
+{% endif %}

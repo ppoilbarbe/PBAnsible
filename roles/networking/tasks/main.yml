@@ -1,0 +1,19 @@
+---
+# Tasks file for networking
+
+
+- name: Networking
+  tags:
+    - network
+  block:
+    - name: Hosts management
+      ansible.builtin.import_tasks: hosts.yml
+
+    - name: Wake on lan
+      ansible.builtin.import_tasks: wol.yml
+
+    - name: NFS mounts
+      ansible.builtin.import_tasks: nfs.yml
+
+    - name: Samba shares
+      ansible.builtin.import_tasks: samba.yml

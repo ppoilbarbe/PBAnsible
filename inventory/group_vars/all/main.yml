@@ -1,0 +1,5 @@
+---
+# Texte injecté en commentaire dans les fichiers gérés par Ansible.
+# Doit impérativement tenir sur une seule ligne.
+# Attention : modifier cette valeur affecte TOUS les fichiers de configuration gérés.
+ansible_managed: This file is managed by Ansible. Do not modify by hand, it will be lost on next Ansible run.

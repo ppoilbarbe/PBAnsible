@@ -1,0 +1,25 @@
+---
+# tasks file for grub
+
+- name: Configure grub
+  tags:
+    - grub
+  vars:
+    config_file: /etc/default/grub.d/99_Php.cfg
+  block:
+    - name: Setup grub config
+      ansible.builtin.template:
+        src: grub.cfg
+        dest: "{{ config_file }}"
+        owner: root
+        group: root
+        mode: u=rw,g=r,o=r
+      notify: update-grub
+      when: has_grub_config
+
+    - name: Remove grub config
+      ansible.builtin.file:
+        path: "{{ config_file }}"
+        state: absent
+      notify: update-grub
+      when: not has_grub_config
