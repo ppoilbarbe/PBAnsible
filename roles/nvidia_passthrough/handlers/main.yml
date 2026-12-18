@@ -1,0 +1,30 @@
+---
+# handlers file for nvidia_passthrough
+# Exécutés dans l'ordre de ce fichier, quel que soit l'ordre des notifications.
+
+- name: Reconstruire les initramfs
+  ansible.builtin.command:
+    cmd: update-initramfs -u -k all
+  changed_when: true
+  listen: nvidia-update-initramfs
+
+- name: Mettre à jour GRUB
+  ansible.builtin.command:
+    cmd: update-grub
+  changed_when: true
+  listen: nvidia-update-boot
+  when: nvidia_grub.stat.exists
+
+# Sans effet si les partitions EFI ne sont pas gérées par proxmox-boot-tool.
+- name: Synchroniser les partitions de démarrage Proxmox
+  ansible.builtin.command:
+    cmd: proxmox-boot-tool refresh
+  changed_when: true
+  listen: nvidia-update-boot
+
+- name: Signaler le redémarrage nécessaire
+  ansible.builtin.debug:
+    msg: "Passthrough NVidia modifié : redémarrer {{ inventory_hostname }} pour l'appliquer."
+  listen:
+    - nvidia-update-initramfs
+    - nvidia-update-boot

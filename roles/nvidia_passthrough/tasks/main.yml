@@ -1,0 +1,148 @@
+---
+# tasks file for nvidia_passthrough
+
+- name: Passthrough NVidia
+  tags:
+    - nvidia
+  vars:
+    nvidia_modprobe_file: /etc/modprobe.d/nvidia-passthrough.conf
+    nvidia_modules_file: /etc/modules-load.d/nvidia-passthrough.conf
+    nvidia_grub_file: /etc/default/grub.d/nvidia-passthrough.cfg
+    nvidia_cmdline_file: /etc/kernel/cmdline
+    # intel_iommu est ignoré par les processeurs AMD (IOMMU active par défaut).
+    nvidia_kernel_params:
+      - intel_iommu=on
+      - iommu=pt
+    nvidia_drivers:
+      - nouveau
+      - nova_core
+      - nvidia
+      - nvidia_drm
+      - nvidia_modeset
+      - nvidia_uvm
+      - nvidiafb
+    # Lignes de lspci, ex : « 0000:01:00.0 0300: 10de:2484 (rev a1) »
+    nvidia_functions: "{{ nvidia_lspci.stdout_lines | default([]) }}"
+    # Emplacements PCI des contrôleurs graphiques (classe 03xx), sans la fonction.
+    nvidia_slots: >-
+      {{ nvidia_functions | select('search', ' 03[0-9a-f]{2}: ')
+         | map('regex_replace', '[.].*$', '') | unique | list }}
+    # Identifiants de toutes les fonctions des cartes (vidéo, audio, USB…).
+    nvidia_ids: >-
+      {{ nvidia_functions | select('match', '(' ~ (nvidia_slots | join('|')) ~ ')[.]')
+         | map('regex_replace', '^.* (10de:[0-9a-f]{4}).*$', '\1')
+         | unique | sort | list if nvidia_slots | length > 0 else [] }}
+    nvidia_enabled: "{{ use_nvidia | bool and nvidia_ids | length > 0 }}"
+  block:
+    - name: Rechercher les cartes NVidia
+      ansible.builtin.command:
+        cmd: "lspci -D -n -d 10de:"
+      register: nvidia_lspci
+      changed_when: false
+      check_mode: false
+      when: use_nvidia | bool
+
+    - name: Afficher les cartes trouvées
+      ansible.builtin.debug:
+        msg: "{{ nvidia_ids | join(', ') if nvidia_enabled else 'Aucune carte NVidia : passthrough non configuré' }}"
+      when: use_nvidia | bool
+
+    - name: Rechercher GRUB
+      ansible.builtin.stat:
+        path: /usr/sbin/update-grub
+      register: nvidia_grub
+
+    - name: Rechercher la ligne de commande de systemd-boot
+      ansible.builtin.stat:
+        path: "{{ nvidia_cmdline_file }}"
+      register: nvidia_cmdline
+
+    # La présence de ce fichier indique que le rôle a déjà été appliqué.
+    - name: Rechercher une configuration existante
+      ansible.builtin.stat:
+        path: "{{ nvidia_modprobe_file }}"
+      register: nvidia_previous
+
+    - name: Configurer le passthrough
+      when: nvidia_enabled
+      block:
+        - name: Réserver les cartes à vfio-pci
+          ansible.builtin.template:
+            src: modprobe.conf
+            dest: "{{ nvidia_modprobe_file }}"
+            owner: root
+            group: root
+            mode: u=rw,g=r,o=r
+          notify: nvidia-update-initramfs
+
+        - name: Charger les modules VFIO au démarrage
+          ansible.builtin.template:
+            src: modules.conf
+            dest: "{{ nvidia_modules_file }}"
+            owner: root
+            group: root
+            mode: u=rw,g=r,o=r
+          notify: nvidia-update-initramfs
+
+        - name: Répertoire de configuration de GRUB
+          ansible.builtin.file:
+            path: "{{ nvidia_grub_file | dirname }}"
+            state: directory
+            owner: root
+            group: root
+            mode: u=rwx,g=rx,o=rx
+          when: nvidia_grub.stat.exists
+
+        - name: Activer l'IOMMU (GRUB)
+          ansible.builtin.template:
+            src: grub.cfg
+            dest: "{{ nvidia_grub_file }}"
+            owner: root
+            group: root
+            mode: u=rw,g=r,o=r
+          notify: nvidia-update-boot
+          when: nvidia_grub.stat.exists
+
+        # Ajoute chaque paramètre à la fin de la ligne s'il n'y figure pas déjà.
+        - name: Activer l'IOMMU (systemd-boot)
+          ansible.builtin.lineinfile:
+            path: "{{ nvidia_cmdline_file }}"
+            regexp: '^(?!(?:.*\s)?{{ item | regex_escape }}(?:\s|$))(.*\S)\s*$'
+            line: '\1 {{ item }}'
+            backrefs: true
+          loop: "{{ nvidia_kernel_params }}"
+          notify: nvidia-update-boot
+          when: nvidia_cmdline.stat.exists
+
+    - name: Supprimer le passthrough
+      when: not nvidia_enabled
+      block:
+        - name: Retirer les paramètres IOMMU (GRUB)
+          ansible.builtin.file:
+            path: "{{ nvidia_grub_file }}"
+            state: absent
+          notify: nvidia-update-boot
+
+        - name: Retirer les paramètres IOMMU (systemd-boot)
+          ansible.builtin.replace:
+            path: "{{ nvidia_cmdline_file }}"
+            regexp: '[ \t]+{{ item | regex_escape }}(?=\s|$)'
+            replace: ""
+          loop: "{{ nvidia_kernel_params }}"
+          notify: nvidia-update-boot
+          when: nvidia_cmdline.stat.exists and nvidia_previous.stat.exists
+
+        # nvidia_modprobe_file en dernier : il sert de témoin ci-dessus.
+        - name: Retirer la configuration des modules
+          ansible.builtin.file:
+            path: "{{ item }}"
+            state: absent
+          loop:
+            - "{{ nvidia_modules_file }}"
+            - "{{ nvidia_modprobe_file }}"
+          notify: nvidia-update-initramfs
+
+    # Sans attendre la fin du playbook : force_handlers (ansible.cfg) couvre
+    # l'échec d'une tâche, mais pas une interruption ou la perte de connexion.
+    - name: Appliquer les changements
+      ansible.builtin.meta: flush_handlers

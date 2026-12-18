@@ -6,6 +6,8 @@ et le format [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/).
 
 ## [Unreleased]
 
+## [0.6.0] – 2026-12-18
+
 > **Note :** le dépôt a été réinitialisé pour supprimer les vieilleries totalement
 > inutiles. Les versions antérieures ne sont donc plus disponibles.
 
@@ -44,12 +46,18 @@ et le format [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/).
   (`pixi install`) — remplace le script `create-ansible-venv`.
 - **Cible Makefile `hooks`** : installe le hook Git pre-commit
   (`pre-commit install`), dépend de `venv`.
+- **Rôle `nvidia_passthrough`** (groupe `proxmox`) : passthrough PCI des cartes
+  NVidia vers les VMs, contrôlé par `use_nvidia` (`false` par défaut, ce qui
+  supprime la configuration) ; activé pour tout le groupe `proxmox`.
 - **`communicates`** : attribut optionnel de `flatpak_packages` (rôle `general`)
   autorisant une application Flatpak à lancer d'autres programmes
   (`--talk-name=org.freedesktop.Flatpak`).
 
 ### Changed
 
+- **`IP_PLAN.md`** : schéma du réseau affiché avec le placement par défaut de
+  Mermaid ; ELK, devenu inutile, n'est plus chargé par les pages HTML (lignes
+  gardées en commentaire).
 - **Adresses fixes du réseau** (`ips`) : déplacées du rôle `networking` vers
   `inventory/group_vars/all/network.yml`, chiffré avec Ansible Vault ; `all.yml`
   devient `all/main.yml`. Cibles `vault-edit` et `vault-encrypt`, et hook pre-commit

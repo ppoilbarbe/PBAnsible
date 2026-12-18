@@ -8,7 +8,7 @@ Auteur : Marcel Spock <mrspock@cardolan.net>, PBMou. Licence GPL-3.0-or-later. P
 | Groupe      | Type               | Installation de base    | Rôle d'Ansible                           |
 | ----------- | ------------------ | ----------------------- | ---------------------------------------- |
 | `known`     | PC desktop         | DVD Ubuntu / Linux Mint | Provisionnement complet (tous les rôles) |
-| `proxmox`   | Nœuds Proxmox      | Image ISO Proxmox       | Paramétrage (réseau, facts)              |
+| `proxmox`   | Nœuds Proxmox      | Image ISO Proxmox       | Paramétrage (réseau, facts, NVidia)      |
 | `vmproxmox` | VMs sur Proxmox    | *(à l'étude)*           | *(non encore implémenté)*                |
 
 Playbook principal : `install.yml`.

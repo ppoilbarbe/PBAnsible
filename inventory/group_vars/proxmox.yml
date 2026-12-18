@@ -4,3 +4,7 @@ ansible_python_interpreter: /usr/bin/python3
 
 has_local_hosts: true
 has_local_hosts_standard: true
+
+# Passthrough des cartes NVidia, sans effet sur les nœuds qui n'en ont pas.
+# Pour exclure un nœud : use_nvidia: false dans son host_vars.
+use_nvidia: true

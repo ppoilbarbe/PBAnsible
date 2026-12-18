@@ -1,0 +1,13 @@
+galaxy_info:
+  author: Marcel Spock <mrspock@cardolan.net>
+  description: NVidia PCI passthrough on Proxmox nodes
+  company: PBMou
+  license: GPL-3.0-or-later
+  min_ansible_version: "2.15"
+  standalone: true
+  platforms:
+    - name: Debian
+      versions:
+        - bookworm
+        - trixie
+dependencies: []

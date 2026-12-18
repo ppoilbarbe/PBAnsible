@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "pbansible"
-version = "0.5.0"
+version = "0.6.0"
 description = "Provisionnement et gestion automatisée de PC Linux avec Ansible."
 authors = [{ name = "Marcel Spock", email = "mrspock@cardolan.net" }]
 license = "GPL-3.0-or-later"

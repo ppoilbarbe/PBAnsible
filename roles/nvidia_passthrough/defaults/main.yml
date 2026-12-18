@@ -1,0 +1,6 @@
+---
+# defaults file for nvidia_passthrough
+
+# true  : configure le passthrough si une carte NVidia est présente.
+# false : supprime la configuration mise en place par ce rôle.
+use_nvidia: false

@@ -10,7 +10,7 @@ Groupes de machines :
                Rôles : facts, users, networking, grub, upgrade, general,
                        virtualization, policies, languages, tmp_dir, reports
   proxmox    — Nœuds Proxmox : paramétrage minimal après image ISO Proxmox
-               Rôles : networking, facts, reports
+               Rôles : networking, facts, nvidia_passthrough, reports
   vmproxmox  — VMs Proxmox : à l'étude, non implémenté
 
 ## Environnement
@@ -37,6 +37,10 @@ plugins/modules/  — modules Ansible custom
 - NFS : aucune dépendance dans le rôle general (supprimée lors de la refactorisation).
 - Modes de fichiers : notation symbolique uniquement (règle Ansible).
 - ansible_managed : une seule ligne (configuré dans ansible.cfg).
+- Passthrough NVidia (rôle nvidia_passthrough, use_nvidia: false par défaut,
+  true dans group_vars/proxmox.yml) :
+  fichiers dédiés nvidia-passthrough.* (modprobe.d, modules-load.d, grub.d) et
+  /etc/kernel/cmdline pour systemd-boot. Redémarrage du nœud laissé à l'utilisateur.
 - force_handlers = true (ansible.cfg) : handlers notifiés exécutés malgré l'échec
   d'une tâche ultérieure.
 - Hook pre-commit ansible-lint : `language_version: python3` surcharge le

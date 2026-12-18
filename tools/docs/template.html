@@ -26,8 +26,8 @@ $body$
 $if(mermaid)$
   <script type="module">
     import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
-    import elk from "https://cdn.jsdelivr.net/npm/@mermaid-js/layout-elk@0/dist/mermaid-layout-elk.esm.min.mjs";
-    mermaid.registerLayoutLoaders(elk);
+    // import elk from "https://cdn.jsdelivr.net/npm/@mermaid-js/layout-elk@0/dist/mermaid-layout-elk.esm.min.mjs";
+    // mermaid.registerLayoutLoaders(elk);
     mermaid.initialize({ startOnLoad: false });
     await mermaid.run();
   </script>

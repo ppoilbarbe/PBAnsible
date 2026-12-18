@@ -31,4 +31,5 @@
   roles:
     - networking
     - facts
+    - nvidia_passthrough
     - reports

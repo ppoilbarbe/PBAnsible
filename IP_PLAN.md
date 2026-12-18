@@ -38,7 +38,7 @@ Les sous-réseaux sont définis ainsi : `192.168.1.{ip début}/28`
 ```mermaid
 ---
 title: Schéma réseau Montlaur
-layout: elk
+# layout: elk
 ---
 flowchart LR
     subgraph Garage
