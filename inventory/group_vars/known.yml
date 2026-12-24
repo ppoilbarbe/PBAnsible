@@ -10,6 +10,7 @@ nas_http_base: http://linux:8080
 
 has_custom_facts: true
 has_grub_config: true
+has_warm_reboot_menu: true
 has_language_management: true
 has_local_hosts: true
 has_ip_plan_csv: true

@@ -6,6 +6,17 @@ et le format [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+
+- **`has_warm_reboot_menu`** (`grub` role, disabled by default, enabled for the `known`
+  group): hides the GRUB menu on a cold boot (`grub_timeout`) and shows it after a
+  reboot started from Linux (`grub_recordfail_timeout`).
+
+### Changed
+
+- **`grub_timeout`**: default raised from 0 to 2 seconds; override removed for `gandalf`.
+- **pre-commit**: shellcheck, ruff and markdownlint-cli2 hooks updated.
+
 ## [0.6.0] – 2026-12-18
 
 > **Note :** le dépôt a été réinitialisé pour supprimer les vieilleries totalement

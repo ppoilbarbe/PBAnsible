@@ -1,0 +1,15 @@
+# {{ ansible_managed }}
+[Unit]
+Description=Signale à GRUB un redémarrage à chaud
+RequiresMountsFor=/boot/grub
+# Ces services modifient aussi grubenv.
+After=grub-common.service grub-initrd-fallback.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/bin/grub-editenv /boot/grub/grubenv unset warm_reboot
+ExecStop=/bin/sh -c 'if systemctl list-jobs --no-legend | grep -qw reboot.target; then /usr/bin/grub-editenv /boot/grub/grubenv set warm_reboot=1; fi'
+
+[Install]
+WantedBy=multi-user.target

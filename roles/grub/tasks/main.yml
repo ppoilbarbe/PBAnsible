@@ -6,6 +6,9 @@
     - grub
   vars:
     config_file: /etc/default/grub.d/99_Php.cfg
+    warm_reboot_script: /etc/grub.d/99_warm_reboot
+    warm_reboot_unit: /etc/systemd/system/grub-warm-reboot.service
+    warm_reboot_enabled: "{{ has_grub_config | bool and has_warm_reboot_menu | bool }}"
   block:
     - name: Setup grub config
       ansible.builtin.template:
@@ -23,3 +26,64 @@
         state: absent
       notify: update-grub
       when: not has_grub_config
+
+    - name: Afficher le menu seulement après un redémarrage
+      when: warm_reboot_enabled
+      block:
+        - name: Installer le service qui signale le redémarrage
+          ansible.builtin.template:
+            src: warm-reboot.service
+            dest: "{{ warm_reboot_unit }}"
+            owner: root
+            group: root
+            mode: u=rw,g=r,o=r
+
+        # En simulation, le service peut ne pas encore exister.
+        - name: Activer le service
+          ansible.builtin.systemd_service:
+            name: "{{ warm_reboot_unit | basename }}"
+            daemon_reload: true
+            enabled: true
+            state: started
+          when: not ansible_check_mode
+
+        - name: Installer le script qui choisit le délai
+          ansible.builtin.template:
+            src: warm-reboot.sh
+            dest: "{{ warm_reboot_script }}"
+            owner: root
+            group: root
+            mode: u=rwx,g=rx,o=rx
+          notify: update-grub
+
+    - name: Retirer l'affichage du menu après un redémarrage
+      when: not warm_reboot_enabled
+      block:
+        - name: Supprimer le script qui choisit le délai
+          ansible.builtin.file:
+            path: "{{ warm_reboot_script }}"
+            state: absent
+          notify: update-grub
+
+        - name: Rechercher le service
+          ansible.builtin.stat:
+            path: "{{ warm_reboot_unit }}"
+          register: grub_warm_reboot_unit
+
+        - name: Supprimer le service
+          when: grub_warm_reboot_unit.stat.exists
+          block:
+            - name: Désactiver le service
+              ansible.builtin.systemd_service:
+                name: "{{ warm_reboot_unit | basename }}"
+                enabled: false
+                state: stopped
+
+            - name: Supprimer le fichier du service
+              ansible.builtin.file:
+                path: "{{ warm_reboot_unit }}"
+                state: absent
+
+            - name: Recharger systemd
+              ansible.builtin.systemd_service:
+                daemon_reload: true

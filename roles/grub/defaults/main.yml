@@ -2,10 +2,15 @@
 # Default variables for grub
 
 has_grub_config: false
+# Cache le menu au démarrage à froid, l'affiche après un redémarrage lancé
+# depuis Linux. Nécessite has_grub_config. grub_style est alors ignoré,
+# grub_timeout est le délai à froid (menu caché, Échap pour l'afficher) et
+# grub_recordfail_timeout la durée d'affichage après un redémarrage.
+has_warm_reboot_menu: false
 
 # The parameters below are used only if has_grub_config is true.
 # Allow grub to find other OSes and other boot partitions.
 grub_os_prober: false
-grub_timeout: 0
+grub_timeout: 2
 grub_recordfail_timeout: 6
 grub_style: menu

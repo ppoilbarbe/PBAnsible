@@ -39,8 +39,6 @@ has_samba: true
 has_turboprint: false
 has_wol: true
 
-grub_timeout: 3
-
 nfs_exports:
   /home/philippe/scanner_brother: brother(rw,all_squash,anonuid=1000,anongid=1000)
 

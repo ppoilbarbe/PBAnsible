@@ -1,4 +1,4 @@
-Version courante : v0.5.0
+Version courante : v0.6.0
 
 ## Architecture
 
@@ -41,6 +41,13 @@ plugins/modules/  — modules Ansible custom
   true dans group_vars/proxmox.yml) :
   fichiers dédiés nvidia-passthrough.* (modprobe.d, modules-load.d, grub.d) et
   /etc/kernel/cmdline pour systemd-boot. Redémarrage du nœud laissé à l'utilisateur.
+- Menu GRUB après redémarrage (rôle grub, has_warm_reboot_menu: false par défaut,
+  true dans group_vars/known.yml) :
+  GRUB ne distingue pas démarrage à froid et redémarrage. grub-warm-reboot.service
+  pose warm_reboot=1 dans grubenv à l'arrêt si reboot.target est en cours, et
+  l'efface au démarrage. C'est Linux qui écrit, car GRUB ne le peut pas sur btrfs.
+  /etc/grub.d/99_warm_reboot passe en dernier pour remplacer les délais :
+  grub_timeout à froid (menu caché), grub_recordfail_timeout après un redémarrage.
 - force_handlers = true (ansible.cfg) : handlers notifiés exécutés malgré l'échec
   d'une tâche ultérieure.
 - Hook pre-commit ansible-lint : `language_version: python3` surcharge le
