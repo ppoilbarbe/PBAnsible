@@ -5,6 +5,28 @@ ansible_python_interpreter: /usr/bin/python3
 has_local_hosts: true
 has_local_hosts_standard: true
 
-# Passthrough des cartes NVidia, sans effet sur les nœuds qui n'en ont pas.
-# Pour exclure un nœud : use_nvidia: false dans son host_vars.
-use_nvidia: true
+# Stockages communs aux nœuds du cluster (/etc/pve/storage.cfg).
+# Les disques à monter sont propres à chaque nœud : voir host_vars.
+has_storages: true
+pm_storages:
+  local:
+    type: dir
+    path: /var/lib/vz
+    content: [iso, vztmpl, backup]
+    disable: true
+  local-btrfs:
+    type: btrfs
+    path: /var/lib/pve/local-btrfs
+    content: [backup, images, iso, rootdir, import, vztmpl]
+  local-ssd:
+    type: dir
+    path: /var/lib/pve/local-ssd
+    content: [rootdir, iso, images]
+    prune-backups: keep-all=1
+    shared: false
+  backup-nfs:
+    type: nfs
+    server: 192.168.1.60
+    export: /volume2/proxmox
+    content: [iso, backup]
+    prune-backups: keep-all=1

@@ -11,11 +11,34 @@ et le format [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/).
 - **`has_warm_reboot_menu`** (`grub` role, disabled by default, enabled for the `known`
   group): hides the GRUB menu on a cold boot (`grub_timeout`) and shows it after a
   reboot started from Linux (`grub_recordfail_timeout`).
+- **`nodes` Makefile target**: shows the inventory nodes by group, with their IP
+  address, enabled state and comment.
+- **`pm_storage` role** (`proxmox` group): mounts the local disks and declares the
+  storages of the Proxmox cluster, using the new `pve_storage` module. Configured for
+  `proxmox1`, `proxmox2` and `proxmox3`.
+- **`vm` group** (empty for now) and its play in `install.yml`, to prepare the setup of
+  the virtual machines. Replaces the planned name `vmproxmox`.
 
 ### Changed
 
 - **`grub_timeout`**: default raised from 0 to 2 seconds; override removed for `gandalf`.
 - **pre-commit**: shellcheck, ruff and markdownlint-cli2 hooks updated.
+- **`nvidia_passthrough` role** renamed to `pm_nvidia_passthrough`, as it only applies to
+  Proxmox nodes. Variables, tags and files on the nodes are unchanged.
+- **`proxmox1`**: excluded from NVidia passthrough, as the card is its only graphics
+  adapter.
+- **`.gitignore`**: private notes (`infotmp.*`) are ignored.
+
+### Removed
+
+- **`conversions`**: host removed from the inventory.
+
+### Fixed
+
+- **`networking` role**: `/etc/avahi/hosts` is only written when Avahi is installed;
+  the role failed on Proxmox nodes.
+- **`ansible.cfg`**: `~/.ansible/collections` is no longer searched, as mock modules left
+  there by ansible-lint could hide the real ones (`mount`, `sysctl`, `flatpak`).
 
 ## [0.6.0] – 2026-12-18
 

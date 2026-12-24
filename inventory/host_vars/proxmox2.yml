@@ -1,0 +1,8 @@
+---
+# Parameters for proxmox2
+
+use_nvidia: true
+
+pm_storage_mounts:
+  /var/lib/pve/local-ssd:
+    uuid: cf8e305c-096f-4a0f-a80a-1de41d788da2

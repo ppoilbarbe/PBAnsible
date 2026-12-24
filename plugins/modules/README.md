@@ -25,3 +25,20 @@ avec la méthode moderne de signature des dépôts.
     dest: /etc/apt/keyrings/example.gpg
     state: present   # ou absent
 ```
+
+## pve_storage.py
+
+Déclare un stockage dans Proxmox VE (`/etc/pve/storage.cfg`) au moyen de `pvesh`.
+Utilisé par le rôle [pm_storage](../../roles/pm_storage/README.md).
+
+```yaml
+- name: Déclarer un partage NFS
+  pve_storage:
+    name: backup-nfs
+    options:
+      type: nfs
+      server: 192.0.2.10
+      export: /volume1/proxmox
+      content: [iso, backup]
+    state: present   # ou absent
+```

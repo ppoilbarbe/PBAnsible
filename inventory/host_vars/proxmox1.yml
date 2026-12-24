@@ -1,0 +1,10 @@
+---
+# Parameters for proxmox1
+
+# La carte NVidia est la seule carte graphique du nœud : la réserver aux VM le
+# priverait de console locale.
+use_nvidia: false
+
+pm_storage_mounts:
+  /var/lib/pve/local-ssd:
+    uuid: cbcf9ae1-fe82-45f5-a6b9-e7b212d3b310

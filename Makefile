@@ -35,7 +35,7 @@ DOC_PAGES  := README.md IP_PLAN.md VM_PROXMOX.md README_ASUSTOR.md CHANGELOG.md 
 
 .DEFAULT_GOAL := help
 
-.PHONY: venv hooks lint format check check-yaml check-markdown tags tags-only docs docs-view vault-encrypt vault-edit clean dist version bump-patch bump-minor bump-major help
+.PHONY: venv hooks lint format check check-yaml check-markdown nodes tags tags-only docs docs-view vault-encrypt vault-edit clean dist version bump-patch bump-minor bump-major help
 
 $(PIXI):
 	@printf "pixi introuvable, installation...\n"
@@ -59,6 +59,9 @@ check-yaml:  ## Lance ansible-lint via pre-commit
 
 check-markdown:  ## Vérifie tous les fichiers Markdown via pre-commit
 	$(PIXI_RUN) pre-commit run markdownlint-cli2 --all-files
+
+nodes:  ## Affiche les nœuds de l'inventaire par groupe (adresse IP, activation, commentaire)
+	@$(PIXI_RUN) python3 tools/show_nodes.py
 
 tags:  ## Liste toutes les tâches avec leurs tags, y compris celles marquées « never »
 	$(PIXI_RUN) ansible-playbook --list-tasks --tags tagged,never $(PLAYBOOK)

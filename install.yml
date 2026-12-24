@@ -5,7 +5,7 @@
 #                minimale via DVD Ubuntu/Mint.
 #   proxmox    — Nœuds Proxmox : paramétrage minimal après installation via image
 #                ISO Proxmox (le déploiement Proxmox lui-même n'est pas géré ici).
-#   vmproxmox  — VMs hébergées sur les nœuds Proxmox : à l'étude, non implémenté.
+#   vm         — VMs hébergées sur les nœuds Proxmox : en préparation, sans hôte ni rôle.
 
 - name: Provisionnement complet des PC desktop
   hosts: known
@@ -31,5 +31,12 @@
   roles:
     - networking
     - facts
-    - nvidia_passthrough
+    - pm_storage
+    - pm_nvidia_passthrough
     - reports
+
+- name: Paramétrage des machines virtuelles
+  hosts: vm
+  gather_facts: true
+  become: true
+  roles: []

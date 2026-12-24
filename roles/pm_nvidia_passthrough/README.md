@@ -1,4 +1,4 @@
-# Rôle : nvidia_passthrough
+# Rôle : pm_nvidia_passthrough
 
 Réserve les cartes NVidia d'un nœud Proxmox aux machines virtuelles
 (passthrough PCI) : l'hôte ne les utilise plus, une VM peut alors les prendre.

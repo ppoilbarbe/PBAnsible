@@ -5,11 +5,11 @@ Auteur : Marcel Spock <mrspock@cardolan.net>, PBMou. Licence GPL-3.0-or-later. P
 
 ## Architecture — Groupes de machines
 
-| Groupe      | Type               | Installation de base    | Rôle d'Ansible                           |
-| ----------- | ------------------ | ----------------------- | ---------------------------------------- |
-| `known`     | PC desktop         | DVD Ubuntu / Linux Mint | Provisionnement complet (tous les rôles) |
-| `proxmox`   | Nœuds Proxmox      | Image ISO Proxmox       | Paramétrage (réseau, facts, NVidia)      |
-| `vmproxmox` | VMs sur Proxmox    | *(à l'étude)*           | *(non encore implémenté)*                |
+| Groupe      | Type               | Installation de base    | Rôle d'Ansible                                 |
+| ----------- | ------------------ | ----------------------- | ---------------------------------------------- |
+| `known`     | PC desktop         | DVD Ubuntu / Linux Mint | Provisionnement complet (tous les rôles)       |
+| `proxmox`   | Nœuds Proxmox      | Image ISO Proxmox       | Paramétrage (réseau, facts, stockages, NVidia) |
+| `vm`        | VMs sur Proxmox    | *(à l'étude)*           | *(en préparation)*                             |
 
 Playbook principal : `install.yml`.
 
@@ -42,6 +42,7 @@ make format         # ruff format + fix plugins/
 make check          # pre-commit run --all-files (tous les contrôles)
 make check-yaml     # ansible-lint uniquement via pre-commit
 make check-markdown # markdownlint-cli2 sur tous les fichiers Markdown
+make nodes          # affiche les nœuds par groupe (adresse IP, activation, commentaire)
 make docs           # documentation HTML dans build/doc (pandoc, sommaire DOCS.md)
 make docs-view      # idem, puis ouverture dans le navigateur par défaut
 make vault-edit     # modifie les données privées chiffrées (group_vars/all/network.yml)

@@ -8,7 +8,7 @@ Provisionnement et maintenance par Ansible du réseau domestique « Montlaur ».
 | ----------- | ------------------ | --------------------------- | ---------------------------------------- |
 | `known`     | PC desktop         | DVD Ubuntu / Linux Mint     | Provisionnement complet (tous les rôles) |
 | `proxmox`   | Nœuds Proxmox      | Image ISO Proxmox           | Paramétrage (réseau, facts, NVidia)      |
-| `vmproxmox` | VMs sur Proxmox    | *(à l'étude)*               | *(non encore implémenté)*                |
+| `vm`        | VMs sur Proxmox    | *(à l'étude)*               | *(en préparation)*                       |
 
 Le playbook principal est `install.yml`.
 

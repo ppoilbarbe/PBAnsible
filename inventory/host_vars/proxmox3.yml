@@ -1,0 +1,6 @@
+---
+# Parameters for proxmox3
+
+pm_storage_mounts:
+  /var/lib/pve/local-ssd:
+    uuid: b2f06deb-2574-4cb9-a9a9-5dd8154c8bc7

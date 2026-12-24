@@ -1,0 +1,33 @@
+---
+# tasks file for pm_storage
+
+- name: Stockages Proxmox
+  tags:
+    - storage
+  when: has_storages
+  block:
+    # Avant la déclaration : sinon Proxmox écrirait sur le disque système.
+    # Un disque n'est jamais formaté : l'UUID doit déjà exister.
+    - name: Monter les disques locaux
+      ansible.posix.mount:
+        path: "{{ item.key }}"
+        src: "UUID={{ item.value.uuid }}"
+        fstype: "{{ item.value.fstype | default('btrfs') }}"
+        opts: "{{ item.value.opts | default('defaults') }}"
+        passno: "1"
+        state: mounted
+      loop: "{{ pm_storage_mounts | dict2items }}"
+      loop_control:
+        label: "{{ item.key }}"
+
+    # storage.cfg est partagé par le cluster : un nœud à la fois, pour que les
+    # suivants voient les changements du premier.
+    - name: Déclarer les stockages
+      pve_storage:
+        name: "{{ item.key }}"
+        options: "{{ item.value | dict2items | rejectattr('key', 'equalto', 'wanted') | items2dict }}"
+        state: "{{ item.value.wanted | default(true) | present_absent }}"
+      loop: "{{ pm_storages | dict2items }}"
+      loop_control:
+        label: "{{ item.key }}"
+      throttle: 1

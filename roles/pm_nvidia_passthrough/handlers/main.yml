@@ -1,5 +1,5 @@
 ---
-# handlers file for nvidia_passthrough
+# handlers file for pm_nvidia_passthrough
 # Exécutés dans l'ordre de ce fichier, quel que soit l'ordre des notifications.
 
 - name: Reconstruire les initramfs

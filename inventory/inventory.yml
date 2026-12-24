@@ -3,7 +3,7 @@ all:
     known:
       hosts:
         gandalf: {}
-        conversions: {}
+#        conversions: {}
 #        saroumane: {}
 #        sans-disque: {}
 #        spock: {}
@@ -14,3 +14,6 @@ all:
         proxmox2: {}
         proxmox3: {}
         proxmox4: {}
+    # Machines virtuelles hébergées sur les nœuds Proxmox : aucune pour l'instant.
+    vm:
+      hosts: {}

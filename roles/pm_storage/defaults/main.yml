@@ -1,0 +1,17 @@
+---
+# defaults file for pm_storage
+
+# false : le rôle ne modifie rien, les stockages existants sont conservés.
+has_storages: false
+
+# Les variables ci-dessous ne servent que si has_storages vaut true.
+
+# Disques locaux à monter, propres à chaque nœud (host_vars).
+# Clé = point de montage
+# Valeur = uuid, fstype (btrfs), opts (defaults)
+pm_storage_mounts: {}
+
+# Stockages déclarés dans Proxmox, communs à tous les nœuds du cluster (group_vars).
+# Clé = nom du stockage
+# Valeur = paramètres de /etc/pve/storage.cfg ; wanted: false retire la déclaration.
+pm_storages: {}

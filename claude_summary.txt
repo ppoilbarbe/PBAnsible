@@ -10,8 +10,9 @@ Groupes de machines :
                Rôles : facts, users, networking, grub, upgrade, general,
                        virtualization, policies, languages, tmp_dir, reports
   proxmox    — Nœuds Proxmox : paramétrage minimal après image ISO Proxmox
-               Rôles : networking, facts, nvidia_passthrough, reports
-  vmproxmox  — VMs Proxmox : à l'étude, non implémenté
+               Rôles : networking, facts, pm_storage, pm_nvidia_passthrough,
+                       reports
+  vm         — VMs Proxmox : en préparation (groupe sans hôte, play sans rôle)
 
 ## Environnement
 
@@ -37,7 +38,7 @@ plugins/modules/  — modules Ansible custom
 - NFS : aucune dépendance dans le rôle general (supprimée lors de la refactorisation).
 - Modes de fichiers : notation symbolique uniquement (règle Ansible).
 - ansible_managed : une seule ligne (configuré dans ansible.cfg).
-- Passthrough NVidia (rôle nvidia_passthrough, use_nvidia: false par défaut,
+- Passthrough NVidia (rôle pm_nvidia_passthrough, use_nvidia: false par défaut,
   true dans group_vars/proxmox.yml) :
   fichiers dédiés nvidia-passthrough.* (modprobe.d, modules-load.d, grub.d) et
   /etc/kernel/cmdline pour systemd-boot. Redémarrage du nœud laissé à l'utilisateur.
@@ -48,6 +49,13 @@ plugins/modules/  — modules Ansible custom
   l'efface au démarrage. C'est Linux qui écrit, car GRUB ne le peut pas sur btrfs.
   /etc/grub.d/99_warm_reboot passe en dernier pour remplacer les délais :
   grub_timeout à froid (menu caché), grub_recordfail_timeout après un redémarrage.
+- Stockages Proxmox (rôle pm_storage, has_storages) : storage.cfg est commun au
+  cluster, donc pm_storages est dans group_vars/proxmox.yml et la tâche s'exécute
+  nœud par nœud (throttle: 1). Disques montés par UUID (pm_storage_mounts, host_vars),
+  jamais formatés. Module pve_storage : passe par pvesh, avec simulation et diff.
+- collections_path = ./collections (ansible.cfg, dossier absent) : évite
+  ~/.ansible/collections, où ansible-lint --offline peut écrire de faux modules
+  (mock_modules) qui masquent ceux de pixi.
 - force_handlers = true (ansible.cfg) : handlers notifiés exécutés malgré l'échec
   d'une tâche ultérieure.
 - Hook pre-commit ansible-lint : `language_version: python3` surcharge le

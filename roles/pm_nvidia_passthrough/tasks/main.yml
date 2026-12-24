@@ -1,5 +1,5 @@
 ---
-# tasks file for nvidia_passthrough
+# tasks file for pm_nvidia_passthrough
 
 - name: Passthrough NVidia
   tags:

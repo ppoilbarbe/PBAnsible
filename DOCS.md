@@ -22,7 +22,8 @@ Point d'entrée de la documentation. `make docs` en produit une version HTML dan
 - [grub](roles/grub/README.md) : configuration de GRUB.
 - [languages](roles/languages/README.md) : langues et locale du système.
 - [networking](roles/networking/README.md) : `/etc/hosts`, NFS, Samba, Wake-on-LAN.
-- [nvidia_passthrough](roles/nvidia_passthrough/README.md) : cartes NVidia réservées aux VM Proxmox.
+- [pm_nvidia_passthrough](roles/pm_nvidia_passthrough/README.md) : cartes NVidia réservées aux VM Proxmox.
+- [pm_storage](roles/pm_storage/README.md) : stockages du cluster Proxmox.
 - [policies](roles/policies/README.md) : politiques des navigateurs.
 - [reports](roles/reports/README.md) : résumé de la configuration active.
 - [tmp_dir](roles/tmp_dir/README.md) : `/tmp` en mémoire.
