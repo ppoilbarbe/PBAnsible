@@ -1,0 +1,28 @@
+---
+# Parameters for isilmou
+
+app_7z: true
+app_browser_policies: true
+app_chromium: true
+app_conky: true
+app_dconf: true
+app_geany: true
+app_geeqie: true
+app_inkscape: true
+app_keepass: true
+app_rustdesk: true
+app_scribus: true
+app_sshfs: true
+app_vlc: true
+app_vuescan: true
+app_virt_viewer: true
+
+has_nfs: true
+has_sysctl_watches: true
+has_wol: true
+
+accounts:
+  philippe:
+    id: 1000
+    comment: Philippe
+    state: present

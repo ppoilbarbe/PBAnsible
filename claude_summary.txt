@@ -81,3 +81,16 @@ plugins/modules/  — modules Ansible custom
   Vault dans inventory/group_vars/all/network.yml (make vault-edit). Mot de passe dans
   ~/.config/pbansible/vault-pass, hors dépôt. Le hook vault-encrypted refuse ce
   fichier en clair. Ne pas recréer group_vars/all.yml : ignoré si group_vars/all/ existe.
+- Baux DHCP de la Freebox (freebox.yml, module freebox_dhcp_leases) : ips est la source
+  unique, copiée vers la box (jamais l'inverse). Playbook séparé, sur localhost, car
+  install-and-update limite install.yml au groupe known. Un bail par adresse MAC, même IP
+  pour le Wi-Fi et le filaire. Baux inconnus conservés (freebox_purge: false). Jeton
+  freebox_app_token dans network.yml (chiffré), obtenu avec make freebox-authorize.
+  files/freebox-ca.pem : certificats racine publiés sur dev.freebox.fr.
+  make freebox-list (tools/freebox_list.py) : baux complets en YAML, client d'API repris
+  du module. Cibles Freebox dans leur propre groupe de make help (marqueur ##@).
+- DNS de la Freebox : elle résout des noms en .home (champ host.domain_name), tirés des
+  noms détectés et non des baux. Vu en décembre 2026 : anciennes adresses en plus de
+  l'actuelle, et gandalf.home désigne proxmox2. /etc/hosts reste donc nécessaire.
+- ips.*.mac_comment (facultatif) : liste parallèle à mac, ajoutée au champ comment
+  (à défaut, au premier nom) dans le commentaire de chaque bail Freebox. Longueur vérifiée par freebox.yml.

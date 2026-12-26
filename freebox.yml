@@ -1,0 +1,58 @@
+# Copie les adresses fixes de l'inventaire (variable ips) dans les baux DHCP
+# statiques de la Freebox. Séparé de install.yml, car il ne concerne aucun nœud :
+# il s'exécute sur la machine locale (make freebox-check, make freebox-sync).
+
+- name: Baux DHCP statiques de la Freebox
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  become: false
+  vars_files:
+    - roles/networking/vars/main.yml  # ip_prefix
+  vars:
+    freebox_app_id: net.cardolan.pbansible
+    # true : supprime les baux de la Freebox absents de l'inventaire.
+    freebox_purge: false
+  tasks:
+    - name: Vérifier la présence du jeton
+      ansible.builtin.assert:
+        that: freebox_app_token is defined
+        fail_msg: Jeton absent, lancer « make freebox-authorize ».
+        quiet: true
+
+    - name: Vérifier les compléments de commentaire
+      ansible.builtin.assert:
+        that: item.value.mac_comment | default(item.value.mac) | length == item.value.mac | length
+        fail_msg: "{{ item.value.names | first }} : mac_comment doit avoir autant d'éléments que mac."
+        quiet: true
+      loop: "{{ ips | dict2items }}"
+      loop_control:
+        label: "{{ item.value.names | first }}"
+
+    # Un appareil a un bail par adresse MAC, tous avec la même adresse IP.
+    # Commentaire : celui de l'appareil (à défaut, son premier nom), suivi du
+    # complément éventuel (« Serveur de fichiers (Wi-Fi) »).
+    - name: Synchroniser les baux
+      vars:
+        freebox_leases: >-
+          {%- set leases = [] -%}
+          {%- for ip, defs in ips.items() if defs.enabled -%}
+          {%- for mac in defs.mac -%}
+          {%- set extra = (defs.mac_comment | default([]))[loop.index0] | default('', true) -%}
+          {%- set _ = leases.append({'mac': mac, 'ip': ip_prefix ~ '.' ~ ip,
+                                     'comment': [defs.comment | default('', true) or defs.names | first, extra] | select | join(' ')}) -%}
+          {%- endfor -%}
+          {%- endfor -%}
+          {{ leases }}
+      freebox_dhcp_leases:
+        ca_path: "{{ playbook_dir }}/files/freebox-ca.pem"
+        app_id: "{{ freebox_app_id }}"
+        app_token: "{{ freebox_app_token }}"
+        leases: "{{ freebox_leases }}"
+        purge: "{{ freebox_purge }}"
+      register: freebox_result
+
+    - name: Afficher les baux absents de l'inventaire
+      ansible.builtin.debug:
+        var: freebox_result.unmanaged
+      when: freebox_result.unmanaged | length > 0

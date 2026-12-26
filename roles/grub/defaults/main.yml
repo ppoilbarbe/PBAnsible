@@ -11,6 +11,6 @@ has_warm_reboot_menu: false
 # The parameters below are used only if has_grub_config is true.
 # Allow grub to find other OSes and other boot partitions.
 grub_os_prober: false
-grub_timeout: 2
+grub_timeout: 1
 grub_recordfail_timeout: 6
 grub_style: menu

@@ -3,6 +3,7 @@ all:
     known:
       hosts:
         gandalf: {}
+        isilmou: {}
 #        conversions: {}
 #        saroumane: {}
 #        sans-disque: {}

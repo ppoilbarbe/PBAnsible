@@ -43,13 +43,19 @@ ips:
   60:
     enabled: true
     names: [nas, linux]
-    mac: ["00:00:5E:00:53:01"]
+    mac: ["00:00:5E:00:53:01", "00:00:5E:00:53:02"]
+    # Facultatif, dans l'ordre de mac ("" : aucun) : complète le commentaire des baux
+    # de la Freebox, ici « Serveur de fichiers (filaire) »
+    mac_comment: [(filaire), (Wi-Fi)]
     comment: Serveur de fichiers
     wol: true
 ```
 
 Le mot de passe est lu dans `~/.config/pbansible/vault-pass`, hors du dépôt. Si ce
 fichier n'existe pas, `install-and-update` demande le mot de passe.
+
+Les mêmes données alimentent les baux DHCP statiques de la Freebox : voir le module
+[freebox_dhcp_leases](../../plugins/modules/README.md#freebox_dhcp_leasespy).
 
 - `make vault-edit` : modifie le fichier chiffré.
 - `make vault-encrypt` : chiffre le fichier s'il est en clair. Un hook pre-commit

@@ -60,6 +60,12 @@ de beaucoup d'options pour indiquer ce que vous voulez.
 Le cas général est : « `install-and-update` » qui lance l'installation
 ou la mise à jour de tous les nœuds de l'inventaire.
 
+## make freebox-sync
+
+Copie les adresses fixes de l'inventaire dans les baux DHCP statiques de la Freebox.
+`make freebox-check` montre d'abord les différences. La mise en place est décrite dans la
+[documentation du module](plugins/modules/README.md#freebox_dhcp_leasespy).
+
 ## make docs
 
 Génère la documentation HTML dans `build/doc/` avec pandoc (page d'accueil :

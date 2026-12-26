@@ -36,6 +36,7 @@ DOC_PAGES  := README.md IP_PLAN.md VM_PROXMOX.md README_ASUSTOR.md CHANGELOG.md 
 .DEFAULT_GOAL := help
 
 .PHONY: venv hooks lint format check check-yaml check-markdown nodes tags tags-only docs docs-view vault-encrypt vault-edit clean dist version bump-patch bump-minor bump-major help
+.PHONY: freebox-authorize freebox-list freebox-check freebox-sync
 
 $(PIXI):
 	@printf "pixi introuvable, installation...\n"
@@ -127,9 +128,26 @@ help:  ## Affiche cette aide
 	@echo ""
 	@echo "PBAnsible – cibles Makefile disponibles"
 	@echo "========================================"
-	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | \
-	    awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-16s\033[0m %s\n", $$1, $$2}'
+	@grep -E '^([a-zA-Z_-]+:.*?## |##@ ).*$$' $(MAKEFILE_LIST) | \
+	    awk 'BEGIN {FS = ":.*?## "}; /^##@ / {printf "\n%s\n", substr($$0, 5); next}; {printf "  \033[36m%-17s\033[0m %s\n", $$1, $$2}'
 	@echo ""
 	@echo "  Variable NOCONDA=1  Bypasse pixi run ; les outils doivent être dans le PATH"
 	@echo "  ex : make lint NOCONDA=1   ou   export NOCONDA=1"
 	@echo ""
+
+# ---------------------------------------------------------------------------
+# Freebox – baux DHCP statiques. « ##@ » ouvre un groupe dans l'aide.
+# ---------------------------------------------------------------------------
+##@ Freebox
+
+freebox-authorize:  ## Autorise PBAnsible sur la Freebox et affiche le jeton (une seule fois)
+	@$(PIXI_RUN) python3 tools/freebox_authorize.py
+
+freebox-list:  ## Affiche les baux DHCP statiques de la Freebox avec tous leurs champs (YAML)
+	@$(PIXI_RUN) python3 tools/freebox_list.py
+
+freebox-check:  ## Montre les baux DHCP statiques à modifier sur la Freebox, sans rien changer
+	$(PIXI_RUN) ansible-playbook --check --diff freebox.yml
+
+freebox-sync:  ## Copie les adresses fixes de l'inventaire dans les baux DHCP de la Freebox
+	$(PIXI_RUN) ansible-playbook --diff freebox.yml

@@ -18,10 +18,16 @@ et le format [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/).
   `proxmox1`, `proxmox2` and `proxmox3`.
 - **`vm` group** (empty for now) and its play in `install.yml`, to prepare the setup of
   the virtual machines. Replaces the planned name `vmproxmox`.
+- **`freebox_dhcp_leases` module** and `freebox.yml` playbook: copy the fixed addresses of
+  the inventory (`ips`) to the static DHCP leases of the Freebox. New Makefile targets:
+  `freebox-authorize`, `freebox-list`, `freebox-check` and `freebox-sync`, in their own
+  group in `make help`. The optional `mac_comment` field of `ips` tells apart the leases
+  of a device with several MAC addresses.
+- **`isilmou`**: host added to the `known` group, with its own `host_vars`.
 
 ### Changed
 
-- **`grub_timeout`**: default raised from 0 to 2 seconds; override removed for `gandalf`.
+- **`grub_timeout`**: default raised from 0 to 1 second; override removed for `gandalf`.
 - **pre-commit**: shellcheck, ruff and markdownlint-cli2 hooks updated.
 - **`nvidia_passthrough` role** renamed to `pm_nvidia_passthrough`, as it only applies to
   Proxmox nodes. Variables, tags and files on the nodes are unchanged.

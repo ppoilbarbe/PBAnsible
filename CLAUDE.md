@@ -43,6 +43,10 @@ make check          # pre-commit run --all-files (tous les contrôles)
 make check-yaml     # ansible-lint uniquement via pre-commit
 make check-markdown # markdownlint-cli2 sur tous les fichiers Markdown
 make nodes          # affiche les nœuds par groupe (adresse IP, activation, commentaire)
+make freebox-authorize # autorise PBAnsible sur la Freebox (une seule fois)
+make freebox-list   # affiche les baux DHCP de la Freebox avec tous leurs champs (YAML)
+make freebox-check  # montre les baux DHCP à modifier sur la Freebox (simulation)
+make freebox-sync   # copie les adresses fixes (ips) dans les baux DHCP de la Freebox
 make docs           # documentation HTML dans build/doc (pandoc, sommaire DOCS.md)
 make docs-view      # idem, puis ouverture dans le navigateur par défaut
 make vault-edit     # modifie les données privées chiffrées (group_vars/all/network.yml)
