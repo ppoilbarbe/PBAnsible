@@ -43,7 +43,8 @@ Mise en place, une seule fois, depuis le réseau local :
 
 Ensuite :
 
-- `make freebox-list` : affiche les baux de la Freebox avec tous leurs champs (YAML).
+- `make freebox-list` : affiche les baux de la Freebox (YAML) ; `MODE=full` pour tous
+  les champs.
 - `make freebox-check` : montre les différences sans rien modifier.
 - `make freebox-sync` : applique les modifications.
 

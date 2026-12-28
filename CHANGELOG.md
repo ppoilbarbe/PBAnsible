@@ -21,7 +21,8 @@ et le format [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/).
 - **`freebox_dhcp_leases` module** and `freebox.yml` playbook: copy the fixed addresses of
   the inventory (`ips`) to the static DHCP leases of the Freebox. New Makefile targets:
   `freebox-authorize`, `freebox-list`, `freebox-check` and `freebox-sync`, in their own
-  group in `make help`. The optional `mac_comment` field of `ips` tells apart the leases
+  group in `make help`. `freebox-list` hides the `host` and `options` fields unless
+  `MODE=full` is given. The optional `mac_comment` field of `ips` tells apart the leases
   of a device with several MAC addresses.
 - **`isilmou`**: host added to the `known` group, with its own `host_vars`.
 
@@ -41,6 +42,9 @@ et le format [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/).
 
 ### Fixed
 
+- **`install-and-update`**: `--option` values are passed as is, even with spaces (one
+  `--option` per argument); a relative log path is resolved from the calling directory
+  instead of the repository; `--help` exits with code 0.
 - **`networking` role**: `/etc/avahi/hosts` is only written when Avahi is installed;
   the role failed on Proxmox nodes.
 - **`ansible.cfg`**: `~/.ansible/collections` is no longer searched, as mock modules left

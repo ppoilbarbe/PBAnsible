@@ -87,7 +87,7 @@ plugins/modules/  — modules Ansible custom
   pour le Wi-Fi et le filaire. Baux inconnus conservés (freebox_purge: false). Jeton
   freebox_app_token dans network.yml (chiffré), obtenu avec make freebox-authorize.
   files/freebox-ca.pem : certificats racine publiés sur dev.freebox.fr.
-  make freebox-list (tools/freebox_list.py) : baux complets en YAML, client d'API repris
+  make freebox-list (tools/freebox_list.py) : baux en YAML, MODE=simple (défaut) ou full, client d'API repris
   du module. Cibles Freebox dans leur propre groupe de make help (marqueur ##@).
 - DNS de la Freebox : elle résout des noms en .home (champ host.domain_name), tirés des
   noms détectés et non des baux. Vu en décembre 2026 : anciennes adresses en plus de

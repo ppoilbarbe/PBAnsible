@@ -143,8 +143,9 @@ help:  ## Affiche cette aide
 freebox-authorize:  ## Autorise PBAnsible sur la Freebox et affiche le jeton (une seule fois)
 	@$(PIXI_RUN) python3 tools/freebox_authorize.py
 
-freebox-list:  ## Affiche les baux DHCP statiques de la Freebox avec tous leurs champs (YAML)
-	@$(PIXI_RUN) python3 tools/freebox_list.py
+freebox-list: MODE = simple
+freebox-list:  ## Affiche les baux DHCP statiques de la Freebox (YAML), MODE=full pour tous les champs
+	@$(PIXI_RUN) python3 tools/freebox_list.py $(MODE)
 
 freebox-check:  ## Montre les baux DHCP statiques à modifier sur la Freebox, sans rien changer
 	$(PIXI_RUN) ansible-playbook --check --diff freebox.yml

@@ -44,6 +44,7 @@ is_integer() {
 # Aide
 # ---------------------------------------------------------------------------
 
+# Sans argument : aide demandée (code 0). Avec un message : erreur d'utilisation (code 2).
 usage() {
     [[ $# -ne 0 ]] && echo "ERREUR : $*" >&2
     cat <<EOF
@@ -89,7 +90,8 @@ Options :
       Désactive la journalisation dans un fichier.
   -o OPTION, --option OPTION
       Ajoute OPTION à la commande ansible-playbook (cumulable).
-      Exemple : --option=--list-hosts
+      OPTION est transmise telle quelle, comme un seul argument, espaces compris.
+      Exemples : --option=--list-hosts ; -o --start-at-task -o "Nom de la tâche"
   -F, --show-facts
       Affiche les facts des nœuds (masqués par défaut).
       Variable extra Ansible : show_facts=true
@@ -130,6 +132,7 @@ Variables d'environnement :
       Défaut : ~/.config/pbansible/vault-pass ; si le fichier n'existe pas, le mot
       de passe est demandé.
 EOF
+    [[ $# -eq 0 ]] && exit 0
     exit 2
 }
 
@@ -141,13 +144,13 @@ EOF
 # 2+ = transmet -v/-vv/… à ansible-playbook
 VERBOSITY=0
 
-ASK=""           # --ask-become-pass si --ask est demandé
-CHECK=""         # --check en mode simulation
+ASK=()           # --ask-become-pass si --ask est demandé
+CHECK=()         # --check en mode simulation
 TAGS=""          # --tags=tag1,tag2,…
 SKIP_TAGS=""     # --skip-tags=tag1,tag2,…
-EXTRA_OPTIONS="" # options supplémentaires passées à ansible-playbook
-SHOW_FACTS=""    # --extra-vars show_facts=true
-SHOW_REPORT=""   # --extra-vars do_reports=true
+EXTRA_OPTIONS=() # options supplémentaires passées à ansible-playbook
+SHOW_FACTS=()    # --extra-vars show_facts=true
+SHOW_REPORT=()   # --extra-vars do_reports=true
 export ANSIBLE_LOG_PATH="${ANSIBLE_LOG_PATH:-$DEFAULT_LOG}"
 
 VALID_ARGS="$(getopt \
@@ -158,7 +161,7 @@ VALID_ARGS="$(getopt \
     --longoptions skip-tags:,st:,strategy:,tags:,verbose \
     -- "$@")"
 # shellcheck disable=SC2181
-[[ $? -ne 0 ]] && usage
+[[ $? -ne 0 ]] && usage "options invalides"
 
 eval set -- "$VALID_ARGS"
 while [[ $# -ne 0 ]]; do
@@ -167,7 +170,7 @@ while [[ $# -ne 0 ]]; do
             usage
             ;;
         --ask)
-            ASK="--ask-become-pass"
+            ASK=(--ask-become-pass)
             shift
             ;;
         -C | --changed)
@@ -176,7 +179,7 @@ while [[ $# -ne 0 ]]; do
             shift
             ;;
         -c | --check)
-            CHECK="--check"
+            CHECK=(--check)
             shift
             ;;
         --force-color)
@@ -227,7 +230,7 @@ while [[ $# -ne 0 ]]; do
             shift
             ;;
         -o | --option)
-            EXTRA_OPTIONS="$EXTRA_OPTIONS $2"
+            EXTRA_OPTIONS+=("$2")
             shift 2
             ;;
         -q | --quiet)
@@ -235,11 +238,11 @@ while [[ $# -ne 0 ]]; do
             shift
             ;;
         -F | --show-facts)
-            SHOW_FACTS="--extra-vars show_facts=true"
+            SHOW_FACTS=(--extra-vars show_facts=true)
             shift
             ;;
         -R | --show-reports)
-            SHOW_REPORT="--extra-vars do_reports=true"
+            SHOW_REPORT=(--extra-vars do_reports=true)
             shift
             ;;
         -T | --st | --skip-tags)
@@ -276,10 +279,10 @@ LIMIT="${1:-$DEFAULT_LIMIT}"
 # Niveaux 2+ : transmet en plus -v/-vv/… à ansible-playbook
 # ---------------------------------------------------------------------------
 
-VERBOSE_FLAGS=""
+VERBOSE_FLAGS=()
 if [[ "$VERBOSITY" -ge 2 ]]; then
     for ((i = 2; i <= VERBOSITY; i++)); do
-        VERBOSE_FLAGS="$VERBOSE_FLAGS -v"
+        VERBOSE_FLAGS+=(-v)
     done
 fi
 
@@ -287,27 +290,34 @@ fi
 # Exécution (dans l'environnement pixi du dépôt)
 # ---------------------------------------------------------------------------
 
+# Journal relatif au répertoire d'appel, et non au dépôt (« ~ » est géré par Ansible)
+case "$ANSIBLE_LOG_PATH" in
+    "" | /* | "~"*) ;;
+    *) export ANSIBLE_LOG_PATH="$PWD/$ANSIBLE_LOG_PATH" ;;
+esac
+
 unset PYTHONPATH
 cd "$HERE" || stop "impossible de se déplacer dans $HERE"
 [[ -x "$PIXI" ]] || stop "pixi introuvable ('$PIXI') — lancez 'make venv'"
 
-ASK_VAULT=""
+ASK_VAULT=()
 if [[ -r "$VAULT_PASS_FILE" ]]; then
     export ANSIBLE_VAULT_PASSWORD_FILE="$VAULT_PASS_FILE"
 else
     unset ANSIBLE_VAULT_PASSWORD_FILE
-    ASK_VAULT="--ask-vault-pass"
+    ASK_VAULT=(--ask-vault-pass)
 fi
+
+COMMAND=(
+    "$PIXI" run ansible-playbook "${VERBOSE_FLAGS[@]}" "${CHECK[@]}" --limit="$LIMIT"
+    ${TAGS:+"$TAGS"} ${SKIP_TAGS:+"$SKIP_TAGS"} "${ASK[@]}" "${ASK_VAULT[@]}"
+    "${SHOW_FACTS[@]}" "${SHOW_REPORT[@]}" "${EXTRA_OPTIONS[@]}" "$PLAYBOOK"
+)
 
 # Affiche les variables d'environnement Ansible et la commande si verbosité ≥ 1
 if [[ "$VERBOSITY" -ge 1 ]]; then
     printenv | grep '^ANSIBLE_' | sort | sed 's/^/  /'
-    # shellcheck disable=SC2086
-    echo ">>> $PIXI run ansible-playbook $VERBOSE_FLAGS $CHECK --limit=$LIMIT" \
-        "$TAGS $SKIP_TAGS $ASK $ASK_VAULT $SHOW_FACTS $SHOW_REPORT $EXTRA_OPTIONS $PLAYBOOK"
+    echo ">>> ${COMMAND[*]@Q}"
 fi
 
-# shellcheck disable=SC2086
-"$PIXI" run ansible-playbook $VERBOSE_FLAGS $CHECK --limit="$LIMIT" \
-    $TAGS $SKIP_TAGS $ASK $ASK_VAULT $SHOW_FACTS $SHOW_REPORT \
-    $EXTRA_OPTIONS "$PLAYBOOK"
+"${COMMAND[@]}"
